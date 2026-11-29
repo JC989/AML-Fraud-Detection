@@ -1,14 +1,10 @@
 """Export the ordered event sequence used by TemporalGINE.
 
 Reads the same nodes/edges Parquet files as 03_to_pyg.py and builds features
-with the shared transforms in features.py, so TemporalGINE sees exactly the
-same node and edge features as GraphSAGE and GAT. Unlike 03, it keeps each
-event's time and order instead of building one static graph.
+with the shared transforms in features.py.
 
-Output layout note: this writes ``data/parquet/temporal_events.pt`` to match
-the current pipeline. The target layout in docs/CONTRACTS.md (section 2) is
-``artifacts/<dataset>/temporal/``. When the team migrates the pipeline to that
-layout, only DEFAULT_OUTPUT below needs to change.
+TemporalGINE sees exactly the same node and edge features as GraphSAGE and GAT. This file keeps each
+event's time and order instead of building one static graph.
 """
 from __future__ import annotations
 
@@ -19,16 +15,35 @@ import numpy as np
 import torch
 from torch_geometric.data import TemporalData
 
-from ml.config import EDGES_PATH, NODES_PATH, PARQUET_DIR
+from ml.config import (
+    EDGE_CATEGORICAL_COLS,
+    EDGE_CONTINUOUS_COLS,
+    EDGES_PATH,
+    NODE_FEATURE_COLS,
+    NODES_PATH,
+    PARQUET_DIR,
+)
 from ml.pipeline.features import build_edge_features, build_node_features, load_tables
 
-# Protocol migration: becomes artifacts/<dataset>/temporal/ (docs/CONTRACTS.md, section 2).
+# Protocol migration: the saved file is used by TemporalGINE, which expects these names.
 DEFAULT_OUTPUT = PARQUET_DIR / "temporal_events.pt"
-# Day definition from docs/CONTRACTS.md, section 4: day = floor(Timestamp / 86400).
+# Day definition comes from the original dataset; it is not a hyperparameter.
 DAY_SECONDS = 86400
 SPLIT_CODES = {"train": 0, "val": 1, "test": 2}
 # Increment when the saved structure changes, so loaders can detect old files.
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
+
+
+def feature_layout(edges: dict) -> dict:
+    """Check the feature layout and return a summary of the columns and their sizes."""
+    #The categorical columns are stored as integers, so the size is one more than the max value. If the column is empty, the size is zero.
+    return {
+        "node": list(NODE_FEATURE_COLS),
+        "edge_continuous": list(EDGE_CONTINUOUS_COLS),
+        "edge_categorical": [
+            [col, int(edges[col].max()) + 1 if len(edges[col]) else 0] for col in EDGE_CATEGORICAL_COLS
+        ],
+    }
 
 
 def build_temporal(nodes: dict, edges: dict) -> dict:
@@ -76,6 +91,7 @@ def build_temporal(nodes: dict, edges: dict) -> dict:
         "num_nodes": x.shape[0],
         "split_codes": SPLIT_CODES,
         "day_seconds": DAY_SECONDS,
+        "feature_layout": feature_layout(edges),
         "format_version": FORMAT_VERSION,
     }
 

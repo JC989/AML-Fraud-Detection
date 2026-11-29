@@ -1,36 +1,13 @@
-"""Tests for ml/pipeline/03b_to_temporal.py.
-
-The ``pipeline_outputs`` fixture (tests/conftest.py) runs the real 02 and 03
-stages on a small synthetic dataset; these tests run 03b on the same files.
-"""
+"""Tests for 03b_to_temporal.py."""
 from __future__ import annotations
 
-import importlib
-import sys
 from collections import Counter
 
 import numpy as np
-import pytest
 import torch
 
 from ml.config import EDGE_CATEGORICAL_COLS, EDGE_CONTINUOUS_COLS
 from ml.pipeline import features
-
-to_temporal = importlib.import_module("ml.pipeline.03b_to_temporal")
-
-
-@pytest.fixture
-def temporal_outputs(pipeline_outputs, tmp_path, monkeypatch):
-    """Run 03b on the fixture's Parquet files and load the saved event file."""
-    nodes_path, edges_path, data = pipeline_outputs
-    out_path = tmp_path / "temporal_events.pt"
-    monkeypatch.setattr(sys, "argv", [
-        "03b_to_temporal", "--nodes", str(nodes_path), "--edges", str(edges_path), "--output", str(out_path),
-    ])
-    to_temporal.main()
-    saved = torch.load(out_path, map_location="cpu", weights_only=False)
-    _, edges = features.load_tables(nodes_path, edges_path)
-    return saved, edges, data
 
 
 def test_events_are_in_time_order(temporal_outputs):
@@ -82,3 +59,12 @@ def test_split_counts_match_edges_parquet(temporal_outputs):
     expected = Counter(edges["split"].tolist())
     actual = {name: int((ev.split == code).sum()) for name, code in codes.items()}
     assert actual == {name: expected.get(name, 0) for name in codes}
+
+
+def test_feature_layout_matches_feature_sizes(temporal_outputs):
+    saved, _, _ = temporal_outputs
+    layout = saved["feature_layout"]
+    assert len(layout["node"]) == saved["x"].shape[1]
+    width = len(layout["edge_continuous"]) + sum(w for _, w in layout["edge_categorical"])
+    assert width == saved["events"].msg.shape[1]
+    assert [col for col, _ in layout["edge_categorical"]] == list(EDGE_CATEGORICAL_COLS)

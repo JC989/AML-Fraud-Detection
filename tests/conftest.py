@@ -1,4 +1,4 @@
-"""Shared fixtures: run the real pipeline stages on a small synthetic dataset."""
+"""This file contains shared fixtures for running the pipeline stages on the synthetic dataset."""
 from __future__ import annotations
 
 import importlib
@@ -10,8 +10,11 @@ import pandas as pd
 import pytest
 import torch
 
+from ml.pipeline import features
+
 build_graph = importlib.import_module("ml.pipeline.02_build_graph")
 to_pyg = importlib.import_module("ml.pipeline.03_to_pyg")
+to_temporal = importlib.import_module("ml.pipeline.03b_to_temporal")
 
 # (from_bank, from_account, to_bank, to_account, timestamp, amount_paid, amount_received,
 #  payment_currency, receiving_currency, payment_format, is_laundering)
@@ -78,3 +81,17 @@ def pipeline_outputs(tmp_path, monkeypatch):
     to_pyg.main()
     data = torch.load(graph_path, map_location="cpu", weights_only=False)
     return nodes_path, edges_path, data
+
+
+@pytest.fixture
+def temporal_outputs(pipeline_outputs, tmp_path, monkeypatch):
+    """Run 03b on the fixture's Parquet files and load the saved event file."""
+    nodes_path, edges_path, data = pipeline_outputs
+    out_path = tmp_path / "temporal_events.pt"
+    monkeypatch.setattr(sys, "argv", [
+        "03b_to_temporal", "--nodes", str(nodes_path), "--edges", str(edges_path), "--output", str(out_path),
+    ])
+    to_temporal.main()
+    saved = torch.load(out_path, map_location="cpu", weights_only=False)
+    _, edges = features.load_tables(nodes_path, edges_path)
+    return saved, edges, data
