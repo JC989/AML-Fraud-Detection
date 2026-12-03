@@ -1,8 +1,8 @@
 # AML Fraud Detection
 
-Current work is focused on a verified, three-stage AML transaction-graph
-preprocessing pipeline. Model training, backend, and frontend components are
-not included yet.
+Current work includes a verified, three-stage AML transaction-graph
+preprocessing pipeline and a Streamlit dashboard shell. Model training and the
+FastAPI backend are not included yet.
 
 ## Setup
 
@@ -49,3 +49,42 @@ python -m ml.verify_pipeline
 The verifier checks cleaning rules, duplicate preservation, node and edge
 integrity, leakage prevention, class imbalance, split statistics, and the PyG
 tensor contract.
+
+## Frontend shell
+
+Install dependencies from `requirements.txt`, then start the dashboard:
+
+```powershell
+streamlit run frontend\streamlit_app.py
+```
+
+Set `AML_API_URL` to the FastAPI base URL when it is not
+`http://localhost:8000`. The UI stays empty until the backend is available; it
+does not read model artifacts directly or fabricate sample alerts.
+
+The frontend expects these backend routes:
+
+- `GET /alerts` — flagged rows ordered by descending score; accepts optional `day`,
+  `score_min`, `score_max`, `amount_min`, `amount_max`, `payment_format`,
+  `currency`, and `bank` query parameters. Currency and bank filters should
+  match either transaction party. Return `{"day": ..., "items": [...]}`. Each
+  item should include `edge_id`, `score`, amount/currency fields,
+  `payment_format`, `sender`, and `receiver`.
+- `GET /transactions/{edge_id}?day=...` — return transaction details plus
+  `signals` (for example, cross-currency or cross-bank) and sender/receiver
+  node IDs. Signals describe attributes, not model explanations.
+- `GET /accounts/{node_id}/activity?before_day=...` — return `daily_activity`
+  with `day`, `sent_amount`, and `received_amount` fields per day,
+  `counterparties`, `burst_days`, `pass_through_count`, and
+  `pass_through_events`; the backend must use only transactions from days
+  before the scored day.
+- `GET /transactions/{edge_id}/network?day=...` — return directed `edges`
+  with counterparties and each edge's flagged status.
+- `POST /transactions/{edge_id}/case-actions` — accept `decision`, `reviewer`,
+  and `notes`; persist the reviewer and decision timestamp server-side.
+- `GET /unscored?day=...` — return transactions rejected for unseen currency
+  or payment format.
+
+Scores must be presented as a ranking aid, not as probabilities or verdicts.
+The queue and network use scoring results joined by `edge_id`; transaction
+history must not include the scored day or later activity.
