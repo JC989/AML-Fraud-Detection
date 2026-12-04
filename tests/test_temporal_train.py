@@ -23,7 +23,7 @@ def setup(temporal_outputs, tmp_path):
     cfg = yaml.safe_load(train.DEFAULT_CONFIG.read_text())
     cfg["model"]["hidden_dim"] = 8
     cfg["model"]["time_dim"] = 4
-    cfg["train"].update(max_epochs=3, patience=2)
+    cfg["train"].update(max_epochs=3, patience=2, min_epochs=1)
 
     def run(run_id: str, **overrides) -> "Path":
         for section, values in overrides.items():
@@ -104,3 +104,10 @@ def test_unknown_train_setting_is_rejected(tmp_path):
     path.write_text(yaml.safe_dump(cfg))
     with pytest.raises(ValueError, match="unknown"):
         train.load_config(path)
+
+
+def test_no_early_stop_before_min_epochs(setup):
+    run, _ = setup
+    # patience=1 would normally stop after the first epoch without improvement.
+    run_dir = run("min", train={"max_epochs": 4, "patience": 1, "min_epochs": 4})
+    assert json.loads((run_dir / "run.json").read_text())["epochs_run"] == 4

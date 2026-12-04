@@ -8,6 +8,9 @@ Usage::
 
     python -m ml.models.temporal_gnn.train --seed 0 --out-dir runs
 
+On GPUs, set PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid
+out-of-memory errors from fragmentation during validation.
+
 Writes ``<out-dir>/<dataset>_<run-id>/`` with config.yaml, run.json,
 checkpoint.pt, metrics.json, threshold.json, and train.log.
 """
@@ -47,7 +50,7 @@ DEFAULT_EVENTS = importlib.import_module("ml.pipeline.03b_to_temporal").DEFAULT_
 DEFAULT_CONFIG = Path("configs/temporal_gnn.yaml")
 DEFAULT_OUT_DIR = Path("runs")
 DEFAULT_DATASET = Path(RAW_FILENAME).stem.removesuffix("_Trans")
-TRAIN_KEYS = {"seed", "lr", "weight_decay", "max_epochs", "patience", "eval_every", "target_chunk_size"}
+TRAIN_KEYS = {"seed", "lr", "weight_decay", "max_epochs", "min_epochs", "patience", "eval_every", "target_chunk_size"}
 KNOWN_LIMITATIONS = [
     "Training uses the full train graph, so training edges can see later training edges "
     "(docs/CONTRACTS.md, section 4).",
@@ -227,7 +230,8 @@ def main(argv: list[str] | None = None) -> Path:
                 peak = max(peak, mem or 0)
                 log.info("%s time=%.1fs peak_gpu_mb=%s", msg, time.perf_counter() - t0,
                          None if mem is None else round(mem / 2**20))
-                if stale >= tc["patience"]:
+                # Early stopping only after min_epochs: early validation scores are noisy.
+                if stale >= tc["patience"] and epoch >= tc["min_epochs"]:
                     log.info("early stop: no improvement in %d epochs", stale)
                     break
         nondeterministic = sorted({str(w.message) for w in caught if "determinis" in str(w.message)})
