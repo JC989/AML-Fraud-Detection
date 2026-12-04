@@ -1,0 +1,41 @@
+{
+  "run_id": "20261204T201959Z_seed1",
+  "dataset": "HI-Small",
+  "model_family": "temporal_gnn",
+  "seed": 1,
+  "git": {
+    "commit": "cec787431aec5bb55c174db82cb6865a0e70b17a",
+    "dirty": false
+  },
+  "versions": {
+    "python": "3.12.3",
+    "torch": "2.8.0+cu129",
+    "torch_geometric": "2.8.1",
+    "numpy": "2.5.4",
+    "scikit_learn": "1.9.1"
+  },
+  "device": "cuda",
+  "gpu": "NVIDIA RTX 6000 Ada Generation",
+  "events_path": "data/parquet/temporal_events.pt",
+  "events_sha256": "0c432d7501537679aea62c79bd345f8cfb90abd0d1c47ff14916176e7876142c",
+  "events_format_version": 2,
+  "feature_layout_hash": "badd6df83f24de32f5f0bca511f39e811f405be3be0c8d3a4029ce809dae0c74",
+  "rows": {
+    "train": 3047007,
+    "val": 1015670,
+    "test": 1015668
+  },
+  "positives": {
+    "train": 2298,
+    "val": 1082
+  },
+  "num_nodes": 515088,
+  "pos_weight": 1324.9385986328125,
+  "epochs_run": 150,
+  "best_epoch": 148,
+  "peak_gpu_bytes": 43946006528,
+  "nondeterministic_ops": [],
+  "started": "2026-12-04T20:19:59.986204+00:00",
+  "ended": "2026-12-04T20:32:20.134637+00:00",
+  "duration_seconds": 740.148433
+}

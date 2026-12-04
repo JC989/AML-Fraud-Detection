@@ -30,6 +30,9 @@ class ApiClient:
     def models(self) -> dict[str, Any]:
         return self.get("/models")
 
+    def model_results(self) -> dict[str, Any]:
+        return self.get("/model-results")
+
     def model_artifacts(self, model_id: str) -> dict[str, Any]:
         return self.get(f"/models/{quote(model_id, safe='')}/artifacts")
 
@@ -49,6 +52,22 @@ class ApiClient:
         if seed is not None:
             params["seed"] = seed
         return self.get("/score", **params)
+
+    def compare_scores(
+        self,
+        models: list[str],
+        day: int | None = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> dict[str, Any]:
+        params: dict[str, Any] = {
+            "models": models,
+            "limit": limit,
+            "offset": offset,
+        }
+        if day is not None:
+            params["day"] = day
+        return self.get("/score/compare", **params)
 
     def _request(self, method: str, path: str, **kwargs: Any) -> Any:
         try:

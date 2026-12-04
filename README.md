@@ -2,8 +2,8 @@
 
 Current work includes a verified AML transaction-graph preprocessing
 pipeline, a FastAPI static-GNN scoring backend, and a Streamlit review
-dashboard. Ten trained GraphSAGE/GAT packages are available; TemporalGINE
-serving remains unavailable until its trained package and event export exist.
+dashboard. Trained packages are available for GraphSAGE, GAT, XGBoost GBT, and
+TemporalGINE, with five seeds for each family.
 
 ## Setup
 
@@ -60,22 +60,27 @@ python -m pip install -r requirements.txt
 uvicorn backend.server:app --reload
 ```
 
-The API loads complete GraphSAGE and GAT packages from `artifacts/static/`.
-The default scorer is `graphsage-seed-0`; set `STATIC_GNN_MODEL` and
-`STATIC_GNN_SEED` to choose another package. `GET /models` lists package
-readiness and `GET /models/{model_id}/artifacts` returns its JSON/YAML metadata.
-`GET /score` scores a selected test day, uses only earlier days for message
-passing, and persists scores in `artifacts/scoring/scores.sqlite3`. The first
-score request loads `graph_data.pt` and can take longer than subsequent cached
-requests.
+The API loads packages from `artifacts/static/`, `artifacts/gbt/`, and
+`artifacts/temporal/`. The default scorer is `graphsage-seed-0`; set
+`AML_DEFAULT_MODEL` and `AML_DEFAULT_SEED` to change it. `GET /models` lists all
+ready packages and reports any device-specific scoring limitations.
+`GET /models/{model_id}/artifacts` returns the package metadata,
+and `GET /model-results` returns the saved across-seed evaluation summaries.
+`GET /score` scores one model's test transactions for a day; the `model`
+parameter accepts a family (`gbt`, `graphsage`, `gat`, or `temporal-gine`) or a
+full package ID such as `gbt-seed-0`. `GET /score/compare` scores the same
+test-split transaction IDs for multiple packages and aligns their outputs by
+`edge_id`. Scores are persisted in `artifacts/scoring/scores.sqlite3`.
 
-Set `STATIC_GNN_ROOT` to the static model source folder,
-`MODEL_PACKAGES_DIR` to the package directory, `TEMPORAL_GINE_ROOT` to the
-TemporalGINE source/data folder, and `AML_PARQUET_DIR` (or the individual
-`AML_EDGES_PATH`, `AML_NODES_PATH`, `AML_CLEAN_TX_PATH`, and
-`AML_GRAPH_DATA_PATH`) to override data locations. `AML_MODEL_DEVICE` accepts
-`cpu`, `cuda`, or a CUDA device name. TemporalGINE is reported as unavailable
-until its trained package, event export, and serving adapter are present.
+Set `STATIC_GNN_ROOT` and `TEMPORAL_GINE_ROOT` to the model source folders.
+Package roots can be overridden with `STATIC_GNN_PACKAGES_DIR`,
+`GBT_MODEL_PACKAGES_DIR`, and `TEMPORAL_GINE_PACKAGES_DIR`; the older
+`MODEL_PACKAGES_DIR` setting remains an alias for the static package root. Set
+`AML_PARQUET_DIR` (or `AML_EDGES_PATH`, `AML_NODES_PATH`, `AML_CLEAN_TX_PATH`,
+and `AML_GRAPH_DATA_PATH`) to override data locations. `AML_MODEL_DEVICE`
+accepts `cpu`, `cuda`, or a CUDA device name. TemporalGINE uses the trained
+checkpoint with the same causal history and graph features as the static
+models. GAT inference on large histories requires CUDA.
 
 
 ## Frontend shell
@@ -89,6 +94,12 @@ streamlit run frontend\streamlit_app.py
 Set `AML_API_URL` to the FastAPI base URL when it is not
 `http://localhost:8000`. The UI stays empty until the backend is available; it
 does not read model artifacts directly or fabricate sample alerts.
+
+The sidebar lets reviewers choose a trained package. **Compare models** shows
+scores for matching test transactions across selected packages; **Model
+results** displays the saved per-seed evaluation summaries. The current
+TemporalGINE packages contain validation metrics only, so their test metrics
+are shown as not evaluated.
 
 The frontend expects these backend routes:
 
@@ -114,6 +125,10 @@ The frontend expects these backend routes:
   or payment format.
 - `GET /score?day=...&model=graphsage&seed=0` — return paginated ranking scores
   for test-split transactions on the requested day.
+- `GET /score/compare?day=...&models=gbt-seed-0&models=graphsage-seed-0` —
+  return paginated scores aligned by test transaction ID.
+- `GET /model-results` — return saved across-seed metric summaries for each
+  model family; TemporalGINE test metrics are `null` until evaluated.
 - `GET /models/{model_id}/artifacts` — return the selected package's metadata,
   feature transforms, category maps, and evaluation metrics (not the checkpoint).
 

@@ -1,0 +1,6 @@
+{
+  "model_version": "temporal-gine-seed-1",
+  "source_run_id": "20261204T201959Z_seed1",
+  "training_dataset": "HI-Small",
+  "model_family": "temporal_gnn"
+}

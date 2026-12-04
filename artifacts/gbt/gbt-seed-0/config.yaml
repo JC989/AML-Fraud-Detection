@@ -1,0 +1,183 @@
+alert_rate: 0.001
+best_iteration: 181
+colsample_bytree: 0.8
+data_dir: /content/drive/MyDrive/AML-Fraud-Detection/data/gbt-pipeline
+dataset: HI-Small
+device: cuda
+early_stopping_rounds: 50
+feature_settings:
+  categorical_handling: enable_categorical
+  categorical_sizes:
+    currency_id: 15
+    payment_format_id: 7
+    receiving_currency_id: 15
+  day_seconds: 86400
+  dst_historical_cols:
+  - dst_out_degree
+  - dst_in_degree
+  - dst_unique_counterparties
+  - dst_sum_log_sent
+  - dst_sum_log_recv
+  - dst_mean_log_sent
+  - dst_mean_log_recv
+  - dst_currency_diversity
+  - dst_max_log_sent
+  - dst_max_log_recv
+  - dst_std_log_sent
+  - dst_std_log_recv
+  - dst_cross_bank_out_ratio
+  - dst_cross_currency_out_ratio
+  - dst_self_loop_ratio
+  - dst_pass_through_ratio
+  - dst_active_days_out
+  - dst_max_daily_out
+  - dst_max_daily_fanout
+  - dst_max_daily_fanin
+  edge_categorical_cols:
+  - payment_format_id
+  - currency_id
+  - receiving_currency_id
+  edge_continuous_cols:
+  - log_amount
+  - log_amount_received
+  - is_cross_currency
+  - is_cross_bank
+  - is_self_loop
+  - hour_sin
+  - hour_cos
+  - dow_sin
+  - dow_cos
+  - log_gap_src_prev_out
+  - log_gap_src_prev_in
+  - log_gap_dst_prev_in
+  - log_src_out_24h
+  - log_dst_in_24h
+  feature_cols:
+  - log_amount
+  - log_amount_received
+  - is_cross_currency
+  - is_cross_bank
+  - is_self_loop
+  - hour_sin
+  - hour_cos
+  - dow_sin
+  - dow_cos
+  - log_gap_src_prev_out
+  - log_gap_src_prev_in
+  - log_gap_dst_prev_in
+  - log_src_out_24h
+  - log_dst_in_24h
+  - payment_format_id
+  - currency_id
+  - receiving_currency_id
+  - src_out_degree
+  - src_in_degree
+  - src_unique_counterparties
+  - src_sum_log_sent
+  - src_sum_log_recv
+  - src_mean_log_sent
+  - src_mean_log_recv
+  - src_currency_diversity
+  - src_max_log_sent
+  - src_max_log_recv
+  - src_std_log_sent
+  - src_std_log_recv
+  - src_cross_bank_out_ratio
+  - src_cross_currency_out_ratio
+  - src_self_loop_ratio
+  - src_pass_through_ratio
+  - src_active_days_out
+  - src_max_daily_out
+  - src_max_daily_fanout
+  - src_max_daily_fanin
+  - dst_out_degree
+  - dst_in_degree
+  - dst_unique_counterparties
+  - dst_sum_log_sent
+  - dst_sum_log_recv
+  - dst_mean_log_sent
+  - dst_mean_log_recv
+  - dst_currency_diversity
+  - dst_max_log_sent
+  - dst_max_log_recv
+  - dst_std_log_sent
+  - dst_std_log_recv
+  - dst_cross_bank_out_ratio
+  - dst_cross_currency_out_ratio
+  - dst_self_loop_ratio
+  - dst_pass_through_ratio
+  - dst_active_days_out
+  - dst_max_daily_out
+  - dst_max_daily_fanout
+  - dst_max_daily_fanin
+  node_feature_cols:
+  - out_degree
+  - in_degree
+  - unique_counterparties
+  - sum_log_sent
+  - sum_log_recv
+  - mean_log_sent
+  - mean_log_recv
+  - currency_diversity
+  - max_log_sent
+  - max_log_recv
+  - std_log_sent
+  - std_log_recv
+  - cross_bank_out_ratio
+  - cross_currency_out_ratio
+  - self_loop_ratio
+  - pass_through_ratio
+  - active_days_out
+  - max_daily_out
+  - max_daily_fanout
+  - max_daily_fanin
+  node_log1p_cols:
+  - out_degree
+  - in_degree
+  - unique_counterparties
+  - sum_log_sent
+  - sum_log_recv
+  - currency_diversity
+  - active_days_out
+  - max_daily_out
+  - max_daily_fanout
+  - max_daily_fanin
+  num_features: 57
+  scaling: none
+  src_historical_cols:
+  - src_out_degree
+  - src_in_degree
+  - src_unique_counterparties
+  - src_sum_log_sent
+  - src_sum_log_recv
+  - src_mean_log_sent
+  - src_mean_log_recv
+  - src_currency_diversity
+  - src_max_log_sent
+  - src_max_log_recv
+  - src_std_log_sent
+  - src_std_log_recv
+  - src_cross_bank_out_ratio
+  - src_cross_currency_out_ratio
+  - src_self_loop_ratio
+  - src_pass_through_ratio
+  - src_active_days_out
+  - src_max_daily_out
+  - src_max_daily_fanout
+  - src_max_daily_fanin
+learning_rate: 0.05
+max_depth: 6
+model_family: gbt
+n_estimators: 1000
+output_dir: /content/drive/MyDrive/AML-Fraud-Detection/artifacts/gbt
+preprocessing_dir: /content/drive/MyDrive/AML-Fraud-Detection/data/parquet
+scale_pos_weight: 1324.9386422976502
+seed: 0
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+subsample: 0.8
+tree_method: hist

@@ -1,4 +1,4 @@
-"""FastAPI service for loading static-GNN packages and scoring test-day alerts."""
+"""FastAPI service for scoring aligned test cases across trained AML models."""
 
 from __future__ import annotations
 
@@ -13,9 +13,12 @@ import threading
 from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 
 import duckdb
+import numpy as np
+import pandas as pd
+import xgboost as xgb
 import torch
 import yaml
 from fastapi import FastAPI, HTTPException, Query
@@ -35,8 +38,18 @@ STATIC_GNN_ROOT = Path(
 TEMPORAL_GINE_ROOT = Path(
     os.getenv("TEMPORAL_GINE_ROOT", str(WORKSPACE_ROOT / "temporal-gine"))
 )
-PACKAGE_ROOT = Path(
-    os.getenv("MODEL_PACKAGES_DIR", str(PROJECT_ROOT / "artifacts" / "static"))
+ARTIFACT_ROOT = PROJECT_ROOT / "artifacts"
+STATIC_PACKAGE_ROOT = Path(
+    os.getenv(
+        "STATIC_GNN_PACKAGES_DIR",
+        os.getenv("MODEL_PACKAGES_DIR", str(ARTIFACT_ROOT / "static")),
+    )
+)
+GBT_PACKAGE_ROOT = Path(
+    os.getenv("GBT_MODEL_PACKAGES_DIR", str(ARTIFACT_ROOT / "gbt"))
+)
+TEMPORAL_PACKAGE_ROOT = Path(
+    os.getenv("TEMPORAL_GINE_PACKAGES_DIR", str(ARTIFACT_ROOT / "temporal"))
 )
 PARQUET_DIR = Path(
     os.getenv(
@@ -58,6 +71,12 @@ SCORE_CACHE_PATH = Path(
         str(PROJECT_ROOT / "artifacts" / "scoring" / "scores.sqlite3"),
     )
 )
+MODEL_PACKAGE_ROOTS = {
+    "graphsage": STATIC_PACKAGE_ROOT,
+    "gat": STATIC_PACKAGE_ROOT,
+    "gbt": GBT_PACKAGE_ROOT,
+    "temporal-gine": TEMPORAL_PACKAGE_ROOT,
+}
 REQUIRED_PACKAGE_FILES = (
     "checkpoint.pt",
     "threshold.json",
@@ -67,12 +86,18 @@ REQUIRED_PACKAGE_FILES = (
     "manifest.json",
     "version.json",
 )
+MODEL_FAMILIES = tuple(MODEL_PACKAGE_ROOTS)
 DAY_SECONDS = 86_400
-DEFAULT_MODEL = os.getenv("STATIC_GNN_MODEL", "graphsage").lower()
-DEFAULT_SEED = int(os.getenv("STATIC_GNN_SEED", "0"))
+DEFAULT_MODEL = os.getenv(
+    "AML_DEFAULT_MODEL", os.getenv("STATIC_GNN_MODEL", "graphsage")
+).lower()
+DEFAULT_SEED = int(os.getenv("AML_DEFAULT_SEED", os.getenv("STATIC_GNN_SEED", "0")))
 MODEL_DEVICE = os.getenv(
     "AML_MODEL_DEVICE", "cuda" if torch.cuda.is_available() else "cpu"
 )
+TEMPORAL_EDGE_CHUNK_SIZE = int(os.getenv("TEMPORAL_GINE_EDGE_CHUNK_SIZE", "100000"))
+if TEMPORAL_EDGE_CHUNK_SIZE < 1:
+    raise ValueError("TEMPORAL_GINE_EDGE_CHUNK_SIZE must be a positive integer.")
 
 app = FastAPI(
     title="AML Transaction Review API",
@@ -81,10 +106,12 @@ app = FastAPI(
 )
 
 _graph_lock = threading.Lock()
+_edge_times_lock = threading.Lock()
 _score_lock = threading.Lock()
 _adapter_lock = threading.Lock()
 _graph_tensors: tuple[Tensor, Tensor, Tensor] | None = None
-_adapters: dict[str, StaticGNNAdapter] = {}
+_edge_timestamps: Tensor | None = None
+_adapters: dict[str, Any] = {}
 
 
 class CaseAction(BaseModel):
@@ -98,6 +125,15 @@ class CaseAction(BaseModel):
         if not value.strip():
             raise ValueError("reviewer must not be blank")
         return value.strip()
+
+
+class ModelAdapter(Protocol):
+    model_id: str
+    model_key: str
+    threshold: float
+    category_maps: dict[str, Any]
+
+    def score_day(self, day: int) -> list[dict[str, Any]]: ...
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -126,22 +162,59 @@ def _one(sql: str, parameters: list[Any] | tuple[Any, ...] = ()) -> tuple[Any, .
         connection.close()
 
 
+def _query_column(
+    sql: str, parameters: list[Any] | tuple[Any, ...] = ()
+) -> np.ndarray:
+    connection = duckdb.connect(database=":memory:")
+    try:
+        columns = connection.execute(sql, parameters).fetchnumpy()
+        if len(columns) != 1:
+            raise ValueError("Expected a query with exactly one result column.")
+        return next(iter(columns.values()))
+    finally:
+        connection.close()
+
+
+def _query_frame(
+    sql: str, parameters: list[Any] | tuple[Any, ...] = ()
+) -> pd.DataFrame:
+    connection = duckdb.connect(database=":memory:")
+    try:
+        return connection.execute(sql, parameters).df()
+    finally:
+        connection.close()
+
+
 def _package_paths() -> list[Path]:
-    if not PACKAGE_ROOT.is_dir():
-        return []
-    return sorted(
-        path
-        for path in PACKAGE_ROOT.iterdir()
-        if path.is_dir() and re.fullmatch(r"(graphsage|gat)-seed-\d+", path.name)
-    )
+    paths: list[Path] = []
+    for family, root in MODEL_PACKAGE_ROOTS.items():
+        if not root.is_dir():
+            continue
+        pattern = {
+            "graphsage": r"graphsage-seed-\d+",
+            "gat": r"gat-seed-\d+",
+            "gbt": r"gbt-seed-\d+",
+            "temporal-gine": r"temporal-gine-seed-\d+",
+        }[family]
+        paths.extend(
+            path
+            for path in root.iterdir()
+            if path.is_dir() and re.fullmatch(pattern, path.name)
+        )
+    return sorted(paths)
 
 
 def _package_status(path: Path) -> dict[str, Any]:
+    family = path.name.split("-seed-", 1)[0]
     missing = [
         filename
         for filename in REQUIRED_PACKAGE_FILES
         if not (path / filename).is_file()
     ]
+    if family == "gbt" and not (path / "model.ubj").is_file():
+        missing.append("model.ubj")
+    if family not in MODEL_PACKAGE_ROOTS:
+        missing.append("supported model family")
     version: dict[str, Any] = {}
     if not (path / "version.json").is_file():
         missing.append("valid version metadata")
@@ -152,76 +225,69 @@ def _package_status(path: Path) -> dict[str, Any]:
             missing.append("valid version metadata")
     return {
         "id": path.name,
-        "family": path.name.split("-seed-", 1)[0],
+        "family": family,
         "seed": int(path.name.rsplit("-", 1)[1]),
         "ready": not missing,
+        "scoring_ready": not missing,
         "missing": missing,
         "version": version.get("model_version"),
     }
 
 
-def _temporal_status() -> dict[str, Any]:
-    artifacts_dir = TEMPORAL_GINE_ROOT / "artifacts"
-    packages: list[Path] = []
-    if artifacts_dir.is_dir():
-        for version_path in artifacts_dir.glob("**/version.json"):
-            try:
-                version = _read_json(version_path)
-            except (OSError, json.JSONDecodeError, ValueError):
-                continue
-            if (
-                version.get("model_family") == "temporal_gnn"
-                and (version_path.parent / "checkpoint.pt").is_file()
-            ):
-                packages.append(version_path.parent)
-    events_path = TEMPORAL_GINE_ROOT / "data" / "parquet" / "temporal_events.pt"
-    missing: list[str] = []
-    if not (TEMPORAL_GINE_ROOT / "ml" / "models" / "temporal_gnn" / "model.py").is_file():
-        missing.append("TemporalGINE implementation")
-    if not packages:
-        missing.append("trained TemporalGINE package")
-    if not events_path.is_file():
-        missing.append("temporal_events.pt")
-    missing.append("TemporalGINE serving adapter")
-    return {
-        "available": False,
-        "ready": False,
-        "packages": [path.name for path in packages],
-        "missing": missing,
-    }
-
-
 def model_status() -> dict[str, Any]:
-    packages = [_package_status(path) for path in _package_paths()]
-    data_missing = [
-        name
-        for name, path in (
-            ("edges.parquet", EDGES_PATH),
-            ("nodes.parquet", NODES_PATH),
-            ("graph_data.pt", GRAPH_DATA_PATH),
-        )
-        if not path.is_file()
-    ]
-    for package in packages:
-        if data_missing:
-            package["ready"] = False
-            package["missing"].extend(data_missing)
+    packages: list[dict[str, Any]] = []
+    for path in _package_paths():
+        package = _package_status(path)
+        metrics_path = path / "metrics.json"
+        package["metrics"] = _read_json(metrics_path) if metrics_path.is_file() else None
+        if package["family"] in {"graphsage", "gat", "temporal-gine"}:
+            required_data = (("edges.parquet", EDGES_PATH), ("nodes.parquet", NODES_PATH))
+            required_data += (("graph_data.pt", GRAPH_DATA_PATH),)
+        else:
+            required_data = (("edges.parquet", EDGES_PATH), ("nodes.parquet", NODES_PATH))
+        package_data_missing = [name for name, file_path in required_data if not file_path.is_file()]
+        package["missing"].extend(package_data_missing)
+        package["scoring_ready"] = package["scoring_ready"] and not package_data_missing
+        if package["family"] == "gat" and MODEL_DEVICE.split(":", 1)[0] == "cpu":
+            package["scoring_note"] = (
+                "CPU scoring is disabled for days with more than 1,000,000 historical "
+                "edges. Set AML_MODEL_DEVICE=cuda to score those days."
+            )
+        if package["family"] == "temporal-gine" and not (
+            TEMPORAL_GINE_ROOT / "ml" / "models" / "temporal_gnn" / "model.py"
+        ).is_file():
+            package["missing"].append("TemporalGINE implementation")
+            package["scoring_ready"] = False
+        package["ready"] = package["scoring_ready"]
+        packages.append(package)
+
     selected_id = f"{DEFAULT_MODEL}-seed-{DEFAULT_SEED}"
+    static_packages = [p for p in packages if p["family"] in {"graphsage", "gat"}]
+    gbt_packages = [p for p in packages if p["family"] == "gbt"]
+    temporal_packages = [p for p in packages if p["family"] == "temporal-gine"]
     return {
         "selected_model": selected_id,
+        "models": packages,
         "static_gnn": {
-            "ready": any(package["ready"] for package in packages),
-            "packages": packages,
-            "missing_data": data_missing,
+            "ready": any(package["scoring_ready"] for package in static_packages),
+            "packages": static_packages,
         },
-        "temporal_gnn": _temporal_status(),
+        "gbt": {
+            "ready": any(package["scoring_ready"] for package in gbt_packages),
+            "packages": gbt_packages,
+        },
+        "temporal_gnn": {
+            "ready": any(package["scoring_ready"] for package in temporal_packages),
+            "packages": temporal_packages,
+        },
     }
 
 
 def _package_path(model_id: str) -> Path:
-    if not re.fullmatch(r"(graphsage|gat)-seed-\d+", model_id):
+    match = re.fullmatch(r"(graphsage|gat|gbt|temporal-gine)-seed-\d+", model_id)
+    if match is None:
         raise HTTPException(status_code=404, detail=f"Unknown model package '{model_id}'.")
-    path = PACKAGE_ROOT / model_id
+    path = MODEL_PACKAGE_ROOTS[match.group(1)] / model_id
     if not path.is_dir():
         raise HTTPException(status_code=404, detail=f"Model package '{model_id}' was not found.")
     status = _package_status(path)
@@ -234,14 +300,19 @@ def _package_path(model_id: str) -> Path:
 
 
 def _resolve_model_id(model: str | None, seed: int | None) -> str:
-    if model and re.fullmatch(r"(graphsage|gat)-seed-\d+", model):
+    if model and re.fullmatch(r"(graphsage|gat|gbt|temporal-gine)-seed-\d+", model):
         if seed is not None:
             raise HTTPException(status_code=400, detail="Do not combine a package ID with seed.")
         return model
     family = (model or DEFAULT_MODEL).lower()
     selected_seed = DEFAULT_SEED if seed is None else seed
-    if family not in {"graphsage", "gat"} or selected_seed < 0:
-        raise HTTPException(status_code=400, detail="Use model=graphsage|gat and a non-negative seed.")
+    if family not in MODEL_FAMILIES or selected_seed < 0:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Use model=graphsage|gat|gbt|temporal-gine and a non-negative seed."
+            ),
+        )
     return f"{family}-seed-{selected_seed}"
 
 
@@ -467,10 +538,450 @@ class StaticGNNAdapter:
         ]
 
 
-def _get_adapter(model_id: str) -> StaticGNNAdapter:
+class GBTAdapter:
+    def __init__(self, model_id: str) -> None:
+        self.model_id = model_id
+        self.package_dir = _package_path(model_id)
+        self.version = _read_json(self.package_dir / "version.json")
+        self.threshold_data = _read_json(self.package_dir / "threshold.json")
+        self.threshold = float(self.threshold_data["threshold"])
+        if not 0.0 <= self.threshold <= 1.0:
+            raise ValueError(f"{self.package_dir / 'threshold.json'} has an invalid threshold")
+        self.category_maps = _read_json(self.package_dir / "categorical_maps.json")
+        self.config = yaml.safe_load(
+            (self.package_dir / "config.yaml").read_text(encoding="utf-8")
+        )
+        checkpoint = torch.load(
+            self.package_dir / "checkpoint.pt", map_location="cpu", weights_only=False
+        )
+        if checkpoint.get("model_family") != "gbt":
+            raise ValueError(f"{self.package_dir / 'checkpoint.pt'} is not a GBT package")
+        self.feature_cols = list(checkpoint["feature_cols"])
+        self.edge_categorical_cols = list(checkpoint["edge_categorical_cols"])
+        self.edge_continuous_cols = list(checkpoint["edge_continuous_cols"])
+        settings = self.config["feature_settings"]
+        self.node_feature_cols = list(settings["node_feature_cols"])
+        self.edge_feature_cols = set(
+            self.edge_categorical_cols + self.edge_continuous_cols
+        )
+        if not self.feature_cols or any(
+            not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name)
+            for name in self.feature_cols
+        ):
+            raise ValueError(f"{self.package_dir / 'checkpoint.pt'} has invalid feature names")
+        self.best_iteration = int(
+            self.config.get(
+                "best_iteration",
+                checkpoint.get("best_iteration", 0),
+            )
+        )
+        self.booster = xgb.Booster()
+        self.booster.load_model(str(self.package_dir / "model.ubj"))
+        fingerprint = hashlib.sha256((self.package_dir / "model.ubj").read_bytes()).hexdigest()
+        self.model_key = f"{model_id}:{fingerprint[:16]}"
+        self.package_metadata = {
+            "version": self.version,
+            "threshold": self.threshold_data,
+            "config": self.config,
+            "manifest": _read_json(self.package_dir / "manifest.json"),
+            "feature_scalers": _read_json(self.package_dir / "feature_scalers.json"),
+        }
+
+    def score_day(self, day: int) -> list[dict[str, Any]]:
+        expressions: list[str] = []
+        for name in self.feature_cols:
+            if name in self.edge_feature_cols:
+                source, column = "e", name
+            elif name.startswith("src_") and name[4:] in self.node_feature_cols:
+                source, column = "src", name[4:]
+            elif name.startswith("dst_") and name[4:] in self.node_feature_cols:
+                source, column = "dst", name[4:]
+            else:
+                raise ValueError(f"Unsupported GBT feature column {name!r}")
+            if source == "e":
+                expressions.append(f'{source}."{column}" AS "{name}"')
+            else:
+                expressions.append(
+                    f'coalesce({source}."{column}", 0)::FLOAT AS "{name}"'
+                )
+
+        frame = _query_frame(
+            f"""
+            WITH hist AS (
+                SELECT src_node_id, dst_node_id, Timestamp // ? AS edge_day,
+                       log_amount::DOUBLE AS log_amount,
+                       is_cross_bank, is_cross_currency, is_self_loop,
+                       log_gap_src_prev_in, currency_id
+                FROM read_parquet(?)
+                WHERE Timestamp // ? < ?
+            ),
+            out_daily AS (
+                SELECT src_node_id AS node_id, edge_day,
+                       count(*)::DOUBLE AS daily_out,
+                       count(DISTINCT dst_node_id)::DOUBLE AS daily_fanout
+                FROM hist GROUP BY src_node_id, edge_day
+            ),
+            in_daily AS (
+                SELECT dst_node_id AS node_id, edge_day,
+                       count(DISTINCT src_node_id)::DOUBLE AS daily_fanin
+                FROM hist GROUP BY dst_node_id, edge_day
+            ),
+            out_stats AS (
+                SELECT src_node_id AS node_id,
+                       count(*)::DOUBLE AS out_degree,
+                       sum(log_amount)::DOUBLE AS sum_log_sent,
+                       sum(log_amount * log_amount)::DOUBLE AS sum_log_sent_sq,
+                       max(log_amount)::DOUBLE AS max_log_sent,
+                       sum(is_cross_bank)::DOUBLE AS cum_cross_bank,
+                       sum(is_cross_currency)::DOUBLE AS cum_cross_currency,
+                       sum(is_self_loop)::DOUBLE AS cum_self_loop,
+                       coalesce(
+                           sum((log_gap_src_prev_in < ln(1.0 + {DAY_SECONDS}))::BIGINT)
+                               FILTER (WHERE is_self_loop = 0),
+                           0
+                       )::DOUBLE AS cum_pt_num,
+                       count(*) FILTER (WHERE is_self_loop = 0)::DOUBLE AS cum_pt_den
+                FROM hist GROUP BY src_node_id
+            ),
+            in_stats AS (
+                SELECT dst_node_id AS node_id,
+                       count(*)::DOUBLE AS in_degree,
+                       sum(log_amount)::DOUBLE AS sum_log_recv,
+                       sum(log_amount * log_amount)::DOUBLE AS sum_log_recv_sq,
+                       max(log_amount)::DOUBLE AS max_log_recv
+                FROM hist GROUP BY dst_node_id
+            ),
+            counterparties AS (
+                SELECT src_node_id AS node_id,
+                       count(DISTINCT dst_node_id)::DOUBLE AS unique_counterparties
+                FROM hist GROUP BY src_node_id
+            ),
+            outgoing_currencies AS (
+                SELECT src_node_id AS node_id,
+                       count(DISTINCT currency_id)::DOUBLE AS count
+                FROM hist GROUP BY src_node_id
+            ),
+            incoming_currencies AS (
+                SELECT dst_node_id AS node_id,
+                       count(DISTINCT currency_id)::DOUBLE AS count
+                FROM hist GROUP BY dst_node_id
+            ),
+            out_daily_rollup AS (
+                SELECT node_id,
+                       sum((daily_out > 0)::BIGINT)::DOUBLE AS active_days_out,
+                       max(daily_out)::DOUBLE AS max_daily_out,
+                       max(daily_fanout)::DOUBLE AS max_daily_fanout
+                FROM out_daily GROUP BY node_id
+            ),
+            in_daily_rollup AS (
+                SELECT node_id, max(daily_fanin)::DOUBLE AS max_daily_fanin
+                FROM in_daily GROUP BY node_id
+            ),
+            node_ids AS (
+                SELECT node_id FROM out_stats
+                UNION
+                SELECT node_id FROM in_stats
+            ),
+            node_features AS (
+                SELECT n.node_id,
+                       coalesce(o.out_degree, 0)::FLOAT AS out_degree,
+                       coalesce(i.in_degree, 0)::FLOAT AS in_degree,
+                       coalesce(cp.unique_counterparties, 0)::FLOAT AS unique_counterparties,
+                       coalesce(o.sum_log_sent, 0)::FLOAT AS sum_log_sent,
+                       coalesce(i.sum_log_recv, 0)::FLOAT AS sum_log_recv,
+                       (CASE WHEN o.out_degree > 0 THEN o.sum_log_sent / o.out_degree ELSE 0 END)::FLOAT AS mean_log_sent,
+                       (CASE WHEN i.in_degree > 0 THEN i.sum_log_recv / i.in_degree ELSE 0 END)::FLOAT AS mean_log_recv,
+                       (coalesce(oc.count, 0) + coalesce(ic.count, 0))::FLOAT AS currency_diversity,
+                       coalesce(o.max_log_sent, 0)::FLOAT AS max_log_sent,
+                       coalesce(i.max_log_recv, 0)::FLOAT AS max_log_recv,
+                       (CASE WHEN o.out_degree > 1 THEN sqrt(greatest(0.0, (o.sum_log_sent_sq - o.sum_log_sent * o.sum_log_sent / o.out_degree) / (o.out_degree - 1.0))) ELSE 0 END)::FLOAT AS std_log_sent,
+                       (CASE WHEN i.in_degree > 1 THEN sqrt(greatest(0.0, (i.sum_log_recv_sq - i.sum_log_recv * i.sum_log_recv / i.in_degree) / (i.in_degree - 1.0))) ELSE 0 END)::FLOAT AS std_log_recv,
+                       (CASE WHEN o.out_degree > 0 THEN o.cum_cross_bank / o.out_degree ELSE 0 END)::FLOAT AS cross_bank_out_ratio,
+                       (CASE WHEN o.out_degree > 0 THEN o.cum_cross_currency / o.out_degree ELSE 0 END)::FLOAT AS cross_currency_out_ratio,
+                       (CASE WHEN o.out_degree > 0 THEN o.cum_self_loop / o.out_degree ELSE 0 END)::FLOAT AS self_loop_ratio,
+                       (CASE WHEN o.cum_pt_den > 0 THEN o.cum_pt_num / o.cum_pt_den ELSE 0 END)::FLOAT AS pass_through_ratio,
+                       coalesce(od.active_days_out, 0)::FLOAT AS active_days_out,
+                       coalesce(od.max_daily_out, 0)::FLOAT AS max_daily_out,
+                       coalesce(od.max_daily_fanout, 0)::FLOAT AS max_daily_fanout,
+                       coalesce(idr.max_daily_fanin, 0)::FLOAT AS max_daily_fanin
+                FROM node_ids n
+                LEFT JOIN out_stats o USING (node_id)
+                LEFT JOIN in_stats i USING (node_id)
+                LEFT JOIN counterparties cp USING (node_id)
+                LEFT JOIN outgoing_currencies oc USING (node_id)
+                LEFT JOIN incoming_currencies ic USING (node_id)
+                LEFT JOIN out_daily_rollup od USING (node_id)
+                LEFT JOIN in_daily_rollup idr USING (node_id)
+            )
+            SELECT e.edge_id, {", ".join(expressions)}
+            FROM read_parquet(?) e
+            LEFT JOIN node_features src ON src.node_id=e.src_node_id
+            LEFT JOIN node_features dst ON dst.node_id=e.dst_node_id
+            WHERE e.split='test' AND e.Timestamp // ? = ?
+            ORDER BY e.edge_id
+            """,
+            [
+                DAY_SECONDS,
+                str(EDGES_PATH),
+                DAY_SECONDS,
+                day,
+                str(EDGES_PATH),
+                DAY_SECONDS,
+                day,
+            ],
+        )
+        if frame.empty:
+            raise HTTPException(
+                status_code=404,
+                detail=f"No test-split transactions are available for scored day {day}.",
+            )
+        target_ids = frame.pop("edge_id").to_numpy(dtype=np.int64)
+        for column in self.edge_categorical_cols:
+            map_key = self.category_maps["columns"][column]
+            categories = list(range(len(self.category_maps[map_key])))
+            frame[column] = pd.Categorical(
+                frame[column].astype(np.int64),
+                dtype=pd.CategoricalDtype(categories=categories, ordered=False),
+            )
+        for column in self.feature_cols:
+            if column not in self.edge_categorical_cols:
+                frame[column] = frame[column].astype(np.float32)
+        matrix = xgb.DMatrix(
+            frame[self.feature_cols],
+            enable_categorical=True,
+            feature_names=self.feature_cols,
+        )
+        logits = self.booster.predict(
+            matrix,
+            output_margin=True,
+            iteration_range=(0, self.best_iteration + 1),
+        )
+        scores = 1.0 / (1.0 + np.exp(-np.clip(logits, -80, 80)))
+        return [
+            {
+                "edge_id": int(edge_id),
+                "score": float(score),
+                "threshold": self.threshold,
+                "flagged": bool(score >= self.threshold),
+            }
+            for edge_id, score in zip(target_ids, scores)
+        ]
+
+
+@lru_cache(maxsize=1)
+def _temporal_model_module() -> Any:
+    source = TEMPORAL_GINE_ROOT / "ml" / "models" / "temporal_gnn" / "model.py"
+    if not source.is_file():
+        raise FileNotFoundError(f"TemporalGINE implementation not found: {source}")
+
+    prior_ml_modules = {
+        name: module
+        for name, module in sys.modules.items()
+        if name == "ml" or name.startswith("ml.")
+    }
+    for name in prior_ml_modules:
+        del sys.modules[name]
+    sys.path.insert(0, str(TEMPORAL_GINE_ROOT))
+    spec = importlib.util.spec_from_file_location("aml_temporal_model", source)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Could not load TemporalGINE implementation from {source}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        for name in list(sys.modules):
+            if (name == "ml" or name.startswith("ml.")) and name not in prior_ml_modules:
+                del sys.modules[name]
+        sys.modules.update(prior_ml_modules)
+        sys.path.remove(str(TEMPORAL_GINE_ROOT))
+    return module
+
+
+class TemporalHistoryGraph:
+    def __init__(self, src: Tensor, dst: Tensor, timestamps: Tensor, messages: Tensor) -> None:
+        self.src = src
+        self.dst = dst
+        self.timestamps = timestamps
+        self.messages = messages
+
+    def graph(
+        self,
+        ref_time: int,
+        msg_dim: int,
+        bidirectional: bool,
+        device: torch.device,
+        window_seconds: int | None = None,
+    ) -> tuple[Tensor, Tensor, Tensor, Tensor]:
+        if self.messages.ndim != 2 or self.messages.shape[1] != msg_dim:
+            raise ValueError("TemporalGINE history messages do not match the model layout")
+        src, dst = self.src.to(device), self.dst.to(device)
+        timestamps, messages = self.timestamps.to(device), self.messages.to(device)
+        if timestamps.numel() and int(timestamps.max()) >= ref_time:
+            raise ValueError(f"history contains events at or after ref_time={ref_time}")
+        if window_seconds is not None and timestamps.numel():
+            keep = timestamps >= ref_time - window_seconds
+            src, dst = src[keep], dst[keep]
+            timestamps, messages = timestamps[keep], messages[keep]
+        age = (ref_time - timestamps).to(torch.float32)
+        edge_index = torch.stack((src, dst))
+        direction = torch.zeros((len(timestamps), 1), device=device)
+        if bidirectional:
+            edge_index = torch.cat((edge_index, edge_index.flip(0)), dim=1)
+            messages = torch.cat((messages, messages), dim=0)
+            age = torch.cat((age, age))
+            direction = torch.cat((direction, torch.ones_like(direction)))
+        return edge_index, messages, age, direction
+
+
+def _load_edge_timestamps() -> Tensor:
+    global _edge_timestamps
+    with _edge_times_lock:
+        if _edge_timestamps is not None:
+            return _edge_timestamps
+        values = _query_column(
+            "SELECT Timestamp FROM read_parquet(?) ORDER BY edge_id",
+            [str(EDGES_PATH)],
+        )
+        timestamps = torch.as_tensor(values, dtype=torch.long)
+        if timestamps.numel() != _load_graph_tensors()[1].shape[1]:
+            raise ValueError("Timestamp rows do not align with graph_data.pt edge order")
+        if timestamps.numel() > 1 and not bool((timestamps[1:] >= timestamps[:-1]).all()):
+            raise ValueError("edge_id order is not chronological; refusing TemporalGINE scoring")
+        _edge_timestamps = timestamps
+        return timestamps
+
+
+class TemporalGINEAdapter:
+    def __init__(self, model_id: str) -> None:
+        self.model_id = model_id
+        self.package_dir = _package_path(model_id)
+        self.version = _read_json(self.package_dir / "version.json")
+        self.threshold_data = _read_json(self.package_dir / "threshold.json")
+        self.threshold = float(self.threshold_data["threshold"])
+        if not 0.0 <= self.threshold <= 1.0:
+            raise ValueError(f"{self.package_dir / 'threshold.json'} has an invalid threshold")
+        self.category_maps = _read_json(self.package_dir / "categorical_maps.json")
+        scalers = _read_json(self.package_dir / "feature_scalers.json")
+        layout = {
+            "node": scalers["node_feature_cols"],
+            "edge_continuous": scalers["edge_continuous_cols"],
+            "edge_categorical": [
+                [column, len(self.category_maps[self.category_maps["columns"][column]])]
+                for column in (
+                    "payment_format_id",
+                    "currency_id",
+                    "receiving_currency_id",
+                )
+            ],
+        }
+        self.device = torch.device(MODEL_DEVICE)
+        if self.device.type == "cuda" and not torch.cuda.is_available():
+            raise RuntimeError(f"AML_MODEL_DEVICE={MODEL_DEVICE} requested but CUDA is unavailable")
+        module = _temporal_model_module()
+        self.model, checkpoint = module.load_checkpoint(
+            self.package_dir / "checkpoint.pt", layout, self.device
+        )
+        self.edge_batch_type = module.EventBatch
+        self.model_key = (
+            f"{model_id}:{hashlib.sha256((self.package_dir / 'checkpoint.pt').read_bytes()).hexdigest()[:16]}"
+        )
+        self.family = "temporal-gine"
+        self.x, self.edge_index, self.edge_attr = _load_graph_tensors()
+        if (
+            self.model.node_in.in_features != self.x.shape[1]
+            or self.model.msg_dim != self.edge_attr.shape[1]
+            or int(checkpoint["node_dim"]) != self.x.shape[1]
+        ):
+            raise ValueError(f"{model_id} dimensions do not match graph_data.pt")
+        self.x = self.x.to(self.device)
+        self.package_metadata = {
+            "version": self.version,
+            "threshold": self.threshold_data,
+            "config": yaml.safe_load(
+                (self.package_dir / "config.yaml").read_text(encoding="utf-8")
+            ),
+            "manifest": _read_json(self.package_dir / "manifest.json"),
+            "feature_scalers": scalers,
+        }
+
+    def score_day(self, day: int) -> list[dict[str, Any]]:
+        boundary = _one(
+            "SELECT count(*), coalesce(max(edge_id), -1) FROM read_parquet(?) "
+            "WHERE Timestamp // ? < ?",
+            [str(EDGES_PATH), DAY_SECONDS, day],
+        )
+        if boundary is None:
+            raise ValueError("Could not calculate the TemporalGINE history boundary")
+        history_end, last_history_id = int(boundary[0]), int(boundary[1])
+        if last_history_id != history_end - 1:
+            raise ValueError(
+                f"edge_id order is not chronological before day {day}; refusing non-causal scoring"
+            )
+        target_ids = _query_column(
+            "SELECT edge_id FROM read_parquet(?) "
+            "WHERE split='test' AND Timestamp // ? = ? ORDER BY edge_id",
+            [str(EDGES_PATH), DAY_SECONDS, day],
+        ).astype(np.int64)
+        if not target_ids.size:
+            raise HTTPException(
+                status_code=404,
+                detail=f"No test-split transactions are available for scored day {day}.",
+            )
+        if target_ids[0] < history_end or target_ids[-1] >= self.edge_index.shape[1]:
+            raise ValueError("Target transactions do not align with the causal graph boundary")
+
+        timestamps = _load_edge_timestamps()
+        history = TemporalHistoryGraph(
+            self.edge_index[0, :history_end],
+            self.edge_index[1, :history_end],
+            timestamps[:history_end],
+            self.edge_attr[:history_end],
+        )
+        target_index = torch.as_tensor(target_ids, dtype=torch.long)
+        target_timestamps = timestamps.index_select(0, target_index)
+        targets = self.edge_batch_type(
+            src=self.edge_index[0].index_select(0, target_index),
+            dst=self.edge_index[1].index_select(0, target_index),
+            t=target_timestamps,
+            msg=self.edge_attr.index_select(0, target_index),
+            edge_id=target_index,
+            day=torch.full_like(target_index, day),
+        )
+        reference_time = day * DAY_SECONDS
+        with torch.inference_mode():
+            embeddings = self.model.encode(
+                self.x,
+                history,
+                reference_time,
+                edge_chunk_size=TEMPORAL_EDGE_CHUNK_SIZE,
+            )
+            logits = self.model.score(embeddings, targets)
+            scores = torch.sigmoid(logits).clamp_(0, 1).cpu().numpy()
+        return [
+            {
+                "edge_id": int(edge_id),
+                "score": float(score),
+                "threshold": self.threshold,
+                "flagged": bool(score >= self.threshold),
+            }
+            for edge_id, score in zip(target_ids, scores)
+        ]
+
+
+def _get_adapter(model_id: str) -> Any:
     with _adapter_lock:
         if model_id not in _adapters:
-            _adapters[model_id] = StaticGNNAdapter(model_id)
+            family = model_id.split("-seed-", 1)[0]
+            adapter_type = {
+                "graphsage": StaticGNNAdapter,
+                "gat": StaticGNNAdapter,
+                "gbt": GBTAdapter,
+                "temporal-gine": TemporalGINEAdapter,
+            }.get(family)
+            if adapter_type is None:
+                raise HTTPException(status_code=404, detail=f"Unknown model package '{model_id}'.")
+            _adapters[model_id] = adapter_type(model_id)
         return _adapters[model_id]
 
 
@@ -598,6 +1109,32 @@ class ScoreCache:
             for row in rows
         }
 
+    def aligned_page(
+        self, model_key: str, day: int, limit: int, offset: int
+    ) -> tuple[list[dict[str, Any]], int]:
+        connection = self._connect()
+        try:
+            total = int(
+                connection.execute(
+                    "SELECT count(*) FROM scores WHERE model_key=? AND day=?",
+                    (model_key, day),
+                ).fetchone()[0]
+            )
+            rows = connection.execute(
+                "SELECT edge_id, score, flagged FROM scores "
+                "WHERE model_key=? AND day=? ORDER BY edge_id LIMIT ? OFFSET ?",
+                (model_key, day, limit, offset),
+            ).fetchall()
+            return (
+                [
+                    {"edge_id": int(row[0]), "score": float(row[1]), "flagged": bool(row[2])}
+                    for row in rows
+                ],
+                total,
+            )
+        finally:
+            connection.close()
+
 
 _score_cache = ScoreCache(SCORE_CACHE_PATH)
 
@@ -622,7 +1159,7 @@ def _resolve_day(day: int | str | None) -> int:
 
 def _score_day(
     day: int | str | None, model: str | None, seed: int | None
-) -> tuple[str, int, StaticGNNAdapter, dict[str, Any]]:
+) -> tuple[str, int, ModelAdapter, dict[str, Any]]:
     scored_day = _resolve_day(day)
     model_id = _resolve_model_id(model, seed)
     adapter = _get_adapter(model_id)
@@ -704,11 +1241,8 @@ def _transaction_item(
 def health() -> dict[str, Any]:
     status = model_status()
     selected_id = status["selected_model"]
-    selected = next(
-        (package for package in status["static_gnn"]["packages"] if package["id"] == selected_id),
-        None,
-    )
-    ready = bool(selected and selected["ready"])
+    selected = next((p for p in status["models"] if p["id"] == selected_id), None)
+    ready = bool(selected and selected["scoring_ready"])
     return {
         "status": "ready" if ready else "degraded",
         "selected_model": selected_id,
@@ -733,6 +1267,31 @@ def model_artifacts(model_id: str) -> dict[str, Any]:
         "feature_scalers": _read_json(package_dir / "feature_scalers.json"),
         "categorical_maps": _read_json(package_dir / "categorical_maps.json"),
         "metrics": _read_json(package_dir / "metrics.json"),
+        "run": _read_json(package_dir / "run.json"),
+    }
+
+
+@app.get("/model-results")
+def model_results() -> dict[str, Any]:
+    summaries = {
+        "graphsage": (STATIC_PACKAGE_ROOT, "graphsage-summary"),
+        "gat": (STATIC_PACKAGE_ROOT, "gat-summary"),
+        "gbt": (GBT_PACKAGE_ROOT, "gbt-summary"),
+        "temporal-gine": (TEMPORAL_PACKAGE_ROOT, "temporal-gine-summary"),
+    }
+    results = []
+    for family, (root, directory) in summaries.items():
+        path = root / directory / "metrics.json"
+        results.append(
+            {
+                "family": family,
+                "metrics": _read_json(path) if path.is_file() else None,
+            }
+        )
+    return {
+        "dataset": "HI-Small",
+        "split": "test",
+        "results": results,
     }
 
 
@@ -756,6 +1315,78 @@ def score(
         "count": summary["count"],
         "limit": limit,
         "offset": offset,
+        "items": items,
+    }
+
+
+@app.get("/score/compare")
+def compare_scores(
+    day: int | None = None,
+    models: list[str] | None = Query(default=None),
+    limit: int = Query(default=100, ge=1, le=5000),
+    offset: int = Query(default=0, ge=0),
+) -> dict[str, Any]:
+    model_ids = models or [
+        "gbt-seed-0",
+        "graphsage-seed-0",
+        "temporal-gine-seed-0",
+    ]
+    if len(model_ids) < 2:
+        raise HTTPException(status_code=400, detail="Choose at least two models to compare.")
+    if len(set(model_ids)) != len(model_ids):
+        raise HTTPException(status_code=400, detail="Model IDs must be unique.")
+
+    resolved_models = [_resolve_model_id(model_id, None) for model_id in model_ids]
+    if len(set(resolved_models)) != len(resolved_models):
+        raise HTTPException(status_code=400, detail="Model IDs must be unique.")
+    scored_day = _resolve_day(day)
+    pages: dict[str, list[dict[str, Any]]] = {}
+    thresholds: dict[str, float] = {}
+    total_count: int | None = None
+    for resolved_id in resolved_models:
+        actual_id, _, adapter, _ = _score_day(scored_day, resolved_id, None)
+        values, count = _score_cache.aligned_page(
+            adapter.model_key, scored_day, limit=limit, offset=offset
+        )
+        if total_count is not None and count != total_count:
+            raise HTTPException(
+                status_code=409,
+                detail="Selected model packages do not score the same test cases for this day.",
+            )
+        total_count = count
+        pages[actual_id] = values
+        thresholds[actual_id] = adapter.threshold
+
+    reference_ids = [item["edge_id"] for item in pages[resolved_models[0]]]
+    if any(
+        [item["edge_id"] for item in page] != reference_ids
+        for page in pages.values()
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="Selected model packages returned different test transaction IDs.",
+        )
+    items = [
+        {
+            "edge_id": edge_id,
+            "scores": {
+                model_id: {
+                    "score": float(pages[model_id][index]["score"]),
+                    "flagged": bool(pages[model_id][index]["flagged"]),
+                    "threshold": thresholds[model_id],
+                }
+                for model_id in pages
+            },
+        }
+        for index, edge_id in enumerate(reference_ids)
+    ]
+    return {
+        "day": scored_day,
+        "models": resolved_models,
+        "count": total_count or 0,
+        "limit": limit,
+        "offset": offset,
+        "score_semantics": "ranking aid; not a calibrated probability or verdict",
         "items": items,
     }
 

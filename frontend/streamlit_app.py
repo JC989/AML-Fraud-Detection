@@ -177,8 +177,11 @@ def score_histogram(alerts: list[dict[str, Any]]) -> list[int]:
     return bins
 
 
-def show_queue(api: ApiClient) -> None:
-    st.markdown('<div class="eyebrow">Daily review · GNN</div>', unsafe_allow_html=True)
+def show_queue(api: ApiClient, model_id: str) -> None:
+    st.markdown(
+        f'<div class="eyebrow">Daily review · {escape(model_id)}</div>',
+        unsafe_allow_html=True,
+    )
     st.title("Alert queue")
     st.markdown(
         '<div class="score-note"><strong>Ranking aid, not a verdict.</strong> '
@@ -212,6 +215,7 @@ def show_queue(api: ApiClient) -> None:
         "score_min": score_min,
         "score_max": score_max,
         "amount_min": amount_min,
+        "model": model_id,
     }
     if day_text:
         params["day"] = int(day_text)
@@ -327,7 +331,7 @@ def show_queue(api: ApiClient) -> None:
                 item for item in alerts if item.get("edge_id") == selected_id
             )
             show_transaction(
-                api, selected_id, scored_day, selected_alert.get("score")
+                api, selected_id, scored_day, selected_alert.get("score"), model_id
             )
         else:
             st.warning("The backend response did not include edge_id values.")
@@ -335,9 +339,11 @@ def show_queue(api: ApiClient) -> None:
         st.info("No flagged transactions match these filters.")
 
 
-def show_transaction(api: ApiClient, edge_id: Any, day: Any, score: Any) -> None:
+def show_transaction(
+    api: ApiClient, edge_id: Any, day: Any, score: Any, model_id: str
+) -> None:
     try:
-        response = api.get(f"/transactions/{edge_id}", day=day)
+        response = api.get(f"/transactions/{edge_id}", day=day, model=model_id)
         transaction = (
             read_object(response, "transaction")
             if isinstance(response, dict) and "transaction" in response
@@ -370,7 +376,7 @@ def show_transaction(api: ApiClient, edge_id: Any, day: Any, score: Any) -> None
         show_party_activity(api, transaction, day)
 
     with detail_tabs[2]:
-        show_network(api, edge_id, day)
+        show_network(api, edge_id, day, model_id)
 
     with detail_tabs[3]:
         show_case_action(api, edge_id)
@@ -525,14 +531,16 @@ def network_dot(edges: list[dict[str, Any]], selected_id: Any) -> str | None:
     return "\n".join(statements) if has_link else None
 
 
-def show_network(api: ApiClient, edge_id: Any, day: Any) -> None:
+def show_network(api: ApiClient, edge_id: Any, day: Any, model_id: str) -> None:
     st.subheader("Transaction network")
     st.caption(
         "Directed links show money flow. Flagged transactions are highlighted; "
         "look for fan-out, fan-in, and possible pass-through paths."
     )
     try:
-        network = api.get(f"/transactions/{edge_id}/network", day=day)
+        network = api.get(
+            f"/transactions/{edge_id}/network", day=day, model=model_id
+        )
         edges = read_items(network, "edges")
         dot = network_dot(edges, edge_id)
         if dot:
@@ -587,7 +595,7 @@ def show_case_action(api: ApiClient, edge_id: Any) -> None:
                 show_api_error(error)
 
 
-def show_unscored(api: ApiClient) -> None:
+def show_unscored(api: ApiClient, model_id: str) -> None:
     st.markdown('<div class="eyebrow">Review coverage</div>', unsafe_allow_html=True)
     st.title("Could not score")
     st.caption(
@@ -600,7 +608,9 @@ def show_unscored(api: ApiClient) -> None:
     if day_text and not day_text.isdigit():
         st.warning("Scored day must be a non-negative integer.")
         return
-    params = {"day": int(day_text)} if day_text else {}
+    params: dict[str, Any] = {"model": model_id}
+    if day_text:
+        params["day"] = int(day_text)
     try:
         items = read_items(api.get("/unscored", **params))
     except ApiError as error:
@@ -613,8 +623,189 @@ def show_unscored(api: ApiClient) -> None:
         st.success("No unscored transactions were reported.")
 
 
+def model_label(package: dict[str, Any]) -> str:
+    return f"{package['family']} · seed {package['seed']}"
+
+
+def show_model_comparison(api: ApiClient, packages: list[dict[str, Any]]) -> None:
+    st.markdown('<div class="eyebrow">Aligned test cases</div>', unsafe_allow_html=True)
+    st.title("Compare model scores")
+    st.caption(
+        "Each model scores the same test-split transaction IDs for the selected day. "
+        "Rows are joined by edge_id; labels are not included."
+    )
+    ready = [package for package in packages if package.get("scoring_ready")]
+    package_ids = [package["id"] for package in ready]
+    labels = {package["id"]: model_label(package) for package in ready}
+    preferred_families = {"gbt", "graphsage", "temporal-gine"}
+    defaults = [
+        package["id"]
+        for package in ready
+        if package["seed"] == 0 and package["family"] in preferred_families
+    ]
+    selected_models = st.multiselect(
+        "Model packages",
+        options=package_ids,
+        default=defaults,
+        format_func=lambda model_id: labels[model_id],
+    )
+    selected_limitations = [
+        package["scoring_note"]
+        for package in ready
+        if package["id"] in selected_models and package.get("scoring_note")
+    ]
+    if selected_limitations:
+        st.warning("Scoring limitation: " + " ".join(selected_limitations))
+    day_text = st.text_input(
+        "Scored day", key="comparison-day", help="Leave blank to use the latest test day."
+    )
+    if day_text and not day_text.isdigit():
+        st.warning("Scored day must be a non-negative integer.")
+        return
+    if len(selected_models) < 2:
+        st.info("Select at least two model packages to compare.")
+        return
+
+    offset = st.number_input(
+        "Result offset", min_value=0, value=0, step=100, key="comparison-offset"
+    )
+    try:
+        result = api.compare_scores(
+            selected_models,
+            day=int(day_text) if day_text else None,
+            limit=100,
+            offset=int(offset),
+        )
+        items = read_items(result)
+    except ApiError as error:
+        show_api_error(error)
+        return
+
+    st.caption(
+        f"Day {result['day']} · {result['count']:,} aligned test transactions · "
+        f"showing {len(items):,} from offset {result['offset']:,}"
+    )
+    if not items:
+        st.info("No aligned transactions are available at this offset.")
+        return
+    rows = []
+    for item in items:
+        row: dict[str, Any] = {"edge_id": item["edge_id"]}
+        for model_id in result["models"]:
+            value = item["scores"][model_id]
+            row[f"{labels.get(model_id, model_id)} score"] = value["score"]
+            row[f"{labels.get(model_id, model_id)} flagged"] = value["flagged"]
+        rows.append(row)
+    st.dataframe(rows, hide_index=True, width="stretch")
+
+
+def show_model_results(api: ApiClient) -> None:
+    st.markdown('<div class="eyebrow">Trained package metrics</div>', unsafe_allow_html=True)
+    st.title("Model evaluation results")
+    st.caption(
+        "These are the metrics saved with the trained packages. Blank values "
+        "indicate metrics that were not saved or evaluated; TemporalGINE's test "
+        "metrics are not evaluated in the current package."
+    )
+    try:
+        response = api.model_results()
+    except ApiError as error:
+        show_api_error(error)
+        return
+    if not isinstance(response, dict) or not isinstance(response.get("results"), list):
+        raise ApiError("Expected model evaluation results from the backend.")
+
+    rows = []
+    seed_rows = []
+    for result in response["results"]:
+        family = result.get("family", "unknown")
+        metrics = result.get("metrics")
+        if not isinstance(metrics, dict):
+            rows.append(
+                {
+                    "Model": family,
+                    "Validation PR-AUC": None,
+                    "Validation PR-AUC std": None,
+                    "Test PR-AUC": None,
+                    "Test PR-AUC std": None,
+                    "Test precision @ budget": None,
+                    "Test recall @ budget": None,
+                }
+            )
+            continue
+        validation = metrics.get("validation_pr_auc") or {}
+        test = metrics.get("test_pr_auc")
+        test_precision = metrics.get("test_precision_at_budget")
+        test_recall = metrics.get("test_recall_at_budget")
+        rows.append(
+            {
+                "Model": family,
+                "Validation PR-AUC": validation.get("mean"),
+                "Validation PR-AUC std": validation.get("std"),
+                "Test PR-AUC": test.get("mean") if test else None,
+                "Test PR-AUC std": test.get("std") if test else None,
+                "Test precision @ budget": (
+                    test_precision.get("mean")
+                    if test_precision
+                    else None
+                ),
+                "Test recall @ budget": (
+                    test_recall.get("mean")
+                    if test_recall
+                    else None
+                ),
+            }
+        )
+        for seed, seed_metrics in (metrics.get("per_seed") or {}).items():
+            seed_validation = seed_metrics.get("validation") or {}
+            seed_test = seed_metrics.get("test") or {}
+            seed_rows.append(
+                {
+                    "Model": family,
+                    "Seed": int(seed),
+                    "Validation PR-AUC": seed_validation.get("pr_auc"),
+                    "Test PR-AUC": seed_test.get("pr_auc"),
+                    "Test precision @ budget": seed_test.get(
+                        "precision_at_budget"
+                    ),
+                    "Test recall @ budget": seed_test.get(
+                        "recall_at_budget"
+                    ),
+                }
+            )
+
+    st.subheader("Across-seed summary")
+    st.dataframe(rows, hide_index=True, width="stretch")
+    st.subheader("Per-seed results")
+    st.dataframe(seed_rows, hide_index=True, width="stretch")
+
+
 def main() -> None:
     api = ApiClient(os.getenv("AML_API_URL", "http://localhost:8000"))
+    try:
+        status = api.models()
+    except ApiError as error:
+        show_api_error(error)
+        return
+    packages = status.get("models")
+    if not isinstance(packages, list):
+        raise ApiError("Expected a model package catalog from the backend.")
+    available = [
+        package
+        for package in packages
+        if isinstance(package, dict) and isinstance(package.get("id"), str)
+    ]
+    selectable = [package for package in available if package.get("scoring_ready")]
+    available_ids = [package["id"] for package in selectable]
+    if not available_ids:
+        st.error("No trained model packages are ready for scoring.")
+        return
+    selected_default = status.get("selected_model")
+    selected_index = (
+        available_ids.index(selected_default)
+        if selected_default in available_ids
+        else 0
+    )
     with st.sidebar:
         st.markdown(
             '<div class="brand-lockup"><div class="brand-mark">◈</div>'
@@ -622,14 +813,37 @@ def main() -> None:
             '<div class="brand-caption">AML transaction review</div></div></div>',
             unsafe_allow_html=True,
         )
-        page = st.radio("Workspace", ["Alert queue", "Could not score"], label_visibility="collapsed")
+        model_id = st.selectbox(
+            "Scoring model",
+            available_ids,
+            index=selected_index,
+            format_func=lambda model_id: next(
+                model_label(package)
+                for package in selectable
+                if package["id"] == model_id
+            ),
+        )
+        selected_package = next(
+            package for package in selectable if package["id"] == model_id
+        )
+        if selected_package.get("scoring_note"):
+            st.warning(selected_package["scoring_note"])
+        page = st.radio(
+            "Workspace",
+            ["Alert queue", "Compare models", "Model results", "Could not score"],
+            label_visibility="collapsed",
+        )
         st.divider()
-        st.caption("Static GNN · review workspace")
+        st.caption("Trained AML model review")
 
     if page == "Alert queue":
-        show_queue(api)
+        show_queue(api, model_id)
+    elif page == "Compare models":
+        show_model_comparison(api, available)
+    elif page == "Model results":
+        show_model_results(api)
     else:
-        show_unscored(api)
+        show_unscored(api, model_id)
 
 
 if __name__ == "__main__":

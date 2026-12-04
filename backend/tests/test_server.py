@@ -51,8 +51,51 @@ def test_graphsage_chunked_encoder_matches_training_encoder() -> None:
     torch.testing.assert_close(actual, expected, rtol=1e-5, atol=1e-6)
 
 
-def test_package_catalog_finds_all_static_runs() -> None:
+def test_model_catalog_finds_all_packages() -> None:
     status = server.model_status()
 
     assert len(status["static_gnn"]["packages"]) == 10
-    assert all(package["ready"] for package in status["static_gnn"]["packages"])
+    assert len(status["models"]) == 20
+    assert len(status["gbt"]["packages"]) == 5
+    assert len(status["temporal_gnn"]["packages"]) == 5
+    assert all(package["scoring_ready"] for package in status["models"])
+
+
+def test_cpu_model_catalog_explains_gat_history_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(server, "MODEL_DEVICE", "cpu")
+
+    gat = next(
+        package for package in server.model_status()["models"]
+        if package["id"] == "gat-seed-0"
+    )
+
+    assert "more than 1,000,000 historical edges" in gat["scoring_note"]
+
+
+def test_gbt_serving_matches_saved_test_alert_count() -> None:
+    adapter = server._get_adapter("gbt-seed-0")
+    scores = adapter.score_day(17)
+    metrics = server._read_json(adapter.package_dir / "metrics.json")
+
+    assert len(scores) == 11
+    assert sum(item["flagged"] for item in scores) == metrics["test"]["daily_alert_counts"]["17"]
+
+
+def test_temporal_checkpoint_loads_with_package_feature_layout() -> None:
+    package_dir = server._package_path("temporal-gine-seed-0")
+    scalers = server._read_json(package_dir / "feature_scalers.json")
+    maps = server._read_json(package_dir / "categorical_maps.json")
+    layout = {
+        "node": scalers["node_feature_cols"],
+        "edge_continuous": scalers["edge_continuous_cols"],
+        "edge_categorical": [
+            [column, len(maps[maps["columns"][column]])]
+            for column in ("payment_format_id", "currency_id", "receiving_currency_id")
+        ],
+    }
+
+    model, _ = server._temporal_model_module().load_checkpoint(
+        package_dir / "checkpoint.pt", layout, torch.device("cpu")
+    )
+
+    assert not model.training
