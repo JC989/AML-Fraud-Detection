@@ -1,0 +1,12 @@
+{
+  "dataset": "HI-Small",
+  "causal_rule_version": "causal-day-v1",
+  "day_definition": "floor(Timestamp / 86400)",
+  "time_origin": "2022-09-01T00:00:00",
+  "split_ratios": {
+    "train": 0.6,
+    "validation": 0.2,
+    "test": 0.2
+  },
+  "code_commit": "25daf8c73a039dd5aa97a73effd1001341218641"
+}

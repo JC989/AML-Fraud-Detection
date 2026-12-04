@@ -1,0 +1,51 @@
+{
+  "format": "categorical-maps-v1",
+  "payment_format": {
+    "ACH": 0,
+    "Bitcoin": 1,
+    "Cash": 2,
+    "Cheque": 3,
+    "Credit Card": 4,
+    "Reinvestment": 5,
+    "Wire": 6
+  },
+  "currency": {
+    "Australian Dollar": 0,
+    "Bitcoin": 1,
+    "Brazil Real": 2,
+    "Canadian Dollar": 3,
+    "Euro": 4,
+    "Mexican Peso": 5,
+    "Ruble": 6,
+    "Rupee": 7,
+    "Saudi Riyal": 8,
+    "Shekel": 9,
+    "Swiss Franc": 10,
+    "UK Pound": 11,
+    "US Dollar": 12,
+    "Yen": 13,
+    "Yuan": 14
+  },
+  "receiving_currency": {
+    "Australian Dollar": 0,
+    "Bitcoin": 1,
+    "Brazil Real": 2,
+    "Canadian Dollar": 3,
+    "Euro": 4,
+    "Mexican Peso": 5,
+    "Ruble": 6,
+    "Rupee": 7,
+    "Saudi Riyal": 8,
+    "Shekel": 9,
+    "Swiss Franc": 10,
+    "UK Pound": 11,
+    "US Dollar": 12,
+    "Yen": 13,
+    "Yuan": 14
+  },
+  "columns": {
+    "payment_format_id": "payment_format",
+    "currency_id": "currency",
+    "receiving_currency_id": "receiving_currency"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "dataset": "HI-Small",
+  "git_commit": "25daf8c73a039dd5aa97a73effd1001341218641",
+  "model_family": "gat",
+  "seed": 0,
+  "device": "cuda",
+  "started_at": "2026-12-04T16:11:57.783964+00:00",
+  "ended_at": "2026-12-04T16:18:05.206135+00:00",
+  "library_versions": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "torch_geometric": "2.8.1",
+    "numpy": "2.4.6",
+    "scikit_learn": "1.6.1",
+    "pyyaml": "6.0.4"
+  },
+  "train_transactions": 3047007,
+  "validation_transactions": 1015670,
+  "test_transactions": 1015668,
+  "transductive_node_ids": true,
+  "causal_rule": "causal-day-v1",
+  "train_full_graph_limitation": true,
+  "deterministic_algorithms_requested": true,
+  "nondeterministic_ops": []
+}

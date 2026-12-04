@@ -1,0 +1,6 @@
+{
+  "model_version": "graphsage-seed-1",
+  "source_run_id": "graphsage-seed-1",
+  "training_dataset": "HI-Small",
+  "model_family": "static_gnn"
+}
