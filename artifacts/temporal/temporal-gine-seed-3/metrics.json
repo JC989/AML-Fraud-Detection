@@ -1,0 +1,40 @@
+{
+  "model_family": "temporal_gnn",
+  "seed": 3,
+  "best_epoch": 143,
+  "train": {
+    "transactions": 3047007,
+    "positives": 2298,
+    "suspicious_rate": 0.000754182692617178
+  },
+  "validation": {
+    "pr_auc": 0.09349737247332009,
+    "roc_auc": 0.8735526549964534,
+    "threshold": 0.9814080819678106,
+    "alerts": 1015,
+    "precision_at_budget": 0.1812807881773399,
+    "recall_at_budget": 0.17005545286506468,
+    "best_possible_recall_at_budget": 0.9380776340110906,
+    "f1_optimal_threshold": 0.9848387222702902,
+    "f1_optimal_f1": 0.18340163934426232,
+    "suspicious_rate": 0.0010653066448748118,
+    "score_distribution": {
+      "mean": 0.091998072011608,
+      "std": 0.21754477880642564,
+      "min": 8.990532820660845e-06,
+      "max": 0.9997962991551328
+    },
+    "daily_alert_counts": {
+      "5": 367,
+      "6": 431,
+      "7": 217
+    }
+  },
+  "test": null,
+  "best_validation_pr_auc": 0.09349737247332009,
+  "known_limitations": [
+    "Training uses the full train graph, so training edges can see later training edges (docs/CONTRACTS.md, section 4).",
+    "Node IDs and categorical vocabularies are built over the full dataset (transductive setup)."
+  ],
+  "test_note": "not evaluated yet; run evaluate.py --test once the configuration is fixed"
+}

@@ -1,0 +1,153 @@
+2026-12-04 20:41:47,533 device=cuda seed=3 events=data/parquet/temporal_events.pt rows={'train': 3047007, 'val': 1015670, 'test': 1015668} positives={'train': 2298, 'val': 1082}
+2026-12-04 20:41:48,154 pos_weight=1324.94
+2026-12-04 20:41:54,229 epoch 1 loss=1.38785 val_pr_auc=0.00388 (best) time=6.1s peak_gpu_mb=41910
+2026-12-04 20:41:59,170 epoch 2 loss=1.36446 val_pr_auc=0.00590 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:42:03,974 epoch 3 loss=1.34038 val_pr_auc=0.00920 (best) time=4.8s peak_gpu_mb=41910
+2026-12-04 20:42:08,975 epoch 4 loss=1.31773 val_pr_auc=0.00972 (best) time=5.0s peak_gpu_mb=41910
+2026-12-04 20:42:14,084 epoch 5 loss=1.29553 val_pr_auc=0.00922 time=5.1s peak_gpu_mb=41910
+2026-12-04 20:42:19,593 epoch 6 loss=1.27205 val_pr_auc=0.00785 time=5.5s peak_gpu_mb=41910
+2026-12-04 20:42:24,484 epoch 7 loss=1.24931 val_pr_auc=0.00645 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:42:29,356 epoch 8 loss=1.21735 val_pr_auc=0.00621 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:42:34,252 epoch 9 loss=1.18849 val_pr_auc=0.00437 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:42:39,330 epoch 10 loss=1.15198 val_pr_auc=0.00361 time=5.1s peak_gpu_mb=41910
+2026-12-04 20:42:45,045 epoch 11 loss=1.11673 val_pr_auc=0.00316 time=5.7s peak_gpu_mb=41910
+2026-12-04 20:42:50,380 epoch 12 loss=1.09142 val_pr_auc=0.00311 time=5.3s peak_gpu_mb=41910
+2026-12-04 20:42:55,664 epoch 13 loss=1.04542 val_pr_auc=0.00294 time=5.3s peak_gpu_mb=41910
+2026-12-04 20:43:00,485 epoch 14 loss=1.02328 val_pr_auc=0.00280 time=4.8s peak_gpu_mb=41910
+2026-12-04 20:43:05,612 epoch 15 loss=0.99695 val_pr_auc=0.00279 time=5.1s peak_gpu_mb=41910
+2026-12-04 20:43:10,970 epoch 16 loss=0.96817 val_pr_auc=0.00289 time=5.4s peak_gpu_mb=41910
+2026-12-04 20:43:15,983 epoch 17 loss=0.95462 val_pr_auc=0.00316 time=5.0s peak_gpu_mb=41910
+2026-12-04 20:43:20,984 epoch 18 loss=0.92843 val_pr_auc=0.00353 time=5.0s peak_gpu_mb=41910
+2026-12-04 20:43:26,175 epoch 19 loss=0.91340 val_pr_auc=0.00345 time=5.2s peak_gpu_mb=41910
+2026-12-04 20:43:31,472 epoch 20 loss=0.90070 val_pr_auc=0.00373 time=5.3s peak_gpu_mb=41910
+2026-12-04 20:43:36,371 epoch 21 loss=0.88489 val_pr_auc=0.00443 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:43:41,347 epoch 22 loss=0.86450 val_pr_auc=0.00484 time=5.0s peak_gpu_mb=41910
+2026-12-04 20:43:46,453 epoch 23 loss=0.85177 val_pr_auc=0.00488 time=5.1s peak_gpu_mb=41910
+2026-12-04 20:43:51,466 epoch 24 loss=0.83807 val_pr_auc=0.00534 time=5.0s peak_gpu_mb=41910
+2026-12-04 20:43:56,434 epoch 25 loss=0.82966 val_pr_auc=0.00648 time=5.0s peak_gpu_mb=41910
+2026-12-04 20:44:01,530 epoch 26 loss=0.80468 val_pr_auc=0.00750 time=5.1s peak_gpu_mb=41910
+2026-12-04 20:44:06,458 epoch 27 loss=0.79331 val_pr_auc=0.00847 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:44:11,786 epoch 28 loss=0.77785 val_pr_auc=0.00999 (best) time=5.3s peak_gpu_mb=41910
+2026-12-04 20:44:16,665 epoch 29 loss=0.75900 val_pr_auc=0.01157 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:44:21,565 epoch 30 loss=0.75323 val_pr_auc=0.01273 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:44:26,654 epoch 31 loss=0.72770 val_pr_auc=0.01434 (best) time=5.1s peak_gpu_mb=41910
+2026-12-04 20:44:31,671 epoch 32 loss=0.71376 val_pr_auc=0.01572 (best) time=5.0s peak_gpu_mb=41910
+2026-12-04 20:44:36,569 epoch 33 loss=0.70971 val_pr_auc=0.01789 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:44:41,449 epoch 34 loss=0.69254 val_pr_auc=0.01950 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:44:46,454 epoch 35 loss=0.69006 val_pr_auc=0.02270 (best) time=5.0s peak_gpu_mb=41910
+2026-12-04 20:44:51,366 epoch 36 loss=0.66963 val_pr_auc=0.02450 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:44:56,244 epoch 37 loss=0.65421 val_pr_auc=0.02562 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:45:01,284 epoch 38 loss=0.64440 val_pr_auc=0.02790 (best) time=5.0s peak_gpu_mb=41910
+2026-12-04 20:45:06,457 epoch 39 loss=0.65208 val_pr_auc=0.02896 (best) time=5.2s peak_gpu_mb=41910
+2026-12-04 20:45:11,356 epoch 40 loss=0.61615 val_pr_auc=0.03014 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:45:16,455 epoch 41 loss=0.62153 val_pr_auc=0.03276 (best) time=5.1s peak_gpu_mb=41910
+2026-12-04 20:45:21,381 epoch 42 loss=0.61081 val_pr_auc=0.03370 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:45:26,378 epoch 43 loss=0.59428 val_pr_auc=0.03601 (best) time=5.0s peak_gpu_mb=41910
+2026-12-04 20:45:31,274 epoch 44 loss=0.59544 val_pr_auc=0.03894 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:45:36,379 epoch 45 loss=0.57878 val_pr_auc=0.04126 (best) time=5.1s peak_gpu_mb=41910
+2026-12-04 20:45:41,243 epoch 46 loss=0.57491 val_pr_auc=0.04444 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:45:46,076 epoch 47 loss=0.56139 val_pr_auc=0.04451 (best) time=4.8s peak_gpu_mb=41910
+2026-12-04 20:45:50,945 epoch 48 loss=0.57344 val_pr_auc=0.04695 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:45:55,851 epoch 49 loss=0.55830 val_pr_auc=0.04793 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:46:00,760 epoch 50 loss=0.54677 val_pr_auc=0.04713 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:46:05,644 epoch 51 loss=0.55145 val_pr_auc=0.04999 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:46:10,454 epoch 52 loss=0.53195 val_pr_auc=0.05186 (best) time=4.8s peak_gpu_mb=41910
+2026-12-04 20:46:15,270 epoch 53 loss=0.54433 val_pr_auc=0.05143 time=4.8s peak_gpu_mb=41910
+2026-12-04 20:46:20,443 epoch 54 loss=0.52210 val_pr_auc=0.05253 (best) time=5.2s peak_gpu_mb=41910
+2026-12-04 20:46:25,235 epoch 55 loss=0.51896 val_pr_auc=0.05638 (best) time=4.8s peak_gpu_mb=41910
+2026-12-04 20:46:30,245 epoch 56 loss=0.51696 val_pr_auc=0.05745 (best) time=5.0s peak_gpu_mb=41910
+2026-12-04 20:46:35,146 epoch 57 loss=0.51203 val_pr_auc=0.05804 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:46:40,040 epoch 58 loss=0.50419 val_pr_auc=0.05997 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:46:45,467 epoch 59 loss=0.49802 val_pr_auc=0.06036 (best) time=5.4s peak_gpu_mb=41910
+2026-12-04 20:46:50,413 epoch 60 loss=0.49642 val_pr_auc=0.06245 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:46:55,531 epoch 61 loss=0.48361 val_pr_auc=0.06400 (best) time=5.1s peak_gpu_mb=41910
+2026-12-04 20:47:00,542 epoch 62 loss=0.47868 val_pr_auc=0.06625 (best) time=5.0s peak_gpu_mb=41910
+2026-12-04 20:47:05,574 epoch 63 loss=0.47762 val_pr_auc=0.06638 (best) time=5.0s peak_gpu_mb=41910
+2026-12-04 20:47:10,565 epoch 64 loss=0.47379 val_pr_auc=0.06778 (best) time=5.0s peak_gpu_mb=41910
+2026-12-04 20:47:15,456 epoch 65 loss=0.46139 val_pr_auc=0.06721 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:47:20,453 epoch 66 loss=0.46673 val_pr_auc=0.06623 time=5.0s peak_gpu_mb=41910
+2026-12-04 20:47:25,453 epoch 67 loss=0.46520 val_pr_auc=0.06589 time=5.0s peak_gpu_mb=41910
+2026-12-04 20:47:30,566 epoch 68 loss=0.45620 val_pr_auc=0.06654 time=5.1s peak_gpu_mb=41910
+2026-12-04 20:47:35,466 epoch 69 loss=0.45608 val_pr_auc=0.06639 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:47:40,553 epoch 70 loss=0.44513 val_pr_auc=0.06583 time=5.1s peak_gpu_mb=41910
+2026-12-04 20:47:45,455 epoch 71 loss=0.44613 val_pr_auc=0.06706 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:47:50,267 epoch 72 loss=0.44280 val_pr_auc=0.06793 (best) time=4.8s peak_gpu_mb=41910
+2026-12-04 20:47:55,159 epoch 73 loss=0.43734 val_pr_auc=0.06911 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:48:00,075 epoch 74 loss=0.43748 val_pr_auc=0.06968 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:48:04,941 epoch 75 loss=0.42786 val_pr_auc=0.06974 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:48:09,839 epoch 76 loss=0.42673 val_pr_auc=0.06935 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:48:14,754 epoch 77 loss=0.42731 val_pr_auc=0.06831 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:48:19,779 epoch 78 loss=0.42937 val_pr_auc=0.06994 (best) time=5.0s peak_gpu_mb=41910
+2026-12-04 20:48:24,769 epoch 79 loss=0.42484 val_pr_auc=0.07199 (best) time=5.0s peak_gpu_mb=41910
+2026-12-04 20:48:29,863 epoch 80 loss=0.41444 val_pr_auc=0.07211 (best) time=5.1s peak_gpu_mb=41910
+2026-12-04 20:48:34,805 epoch 81 loss=0.42509 val_pr_auc=0.07556 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:48:39,916 epoch 82 loss=0.41301 val_pr_auc=0.07636 (best) time=5.1s peak_gpu_mb=41910
+2026-12-04 20:48:44,984 epoch 83 loss=0.40822 val_pr_auc=0.07568 time=5.1s peak_gpu_mb=41910
+2026-12-04 20:48:49,887 epoch 84 loss=0.40963 val_pr_auc=0.07525 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:48:54,697 epoch 85 loss=0.40508 val_pr_auc=0.07520 time=4.8s peak_gpu_mb=41910
+2026-12-04 20:48:59,816 epoch 86 loss=0.39948 val_pr_auc=0.07577 time=5.1s peak_gpu_mb=41910
+2026-12-04 20:49:04,681 epoch 87 loss=0.39484 val_pr_auc=0.07534 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:49:09,591 epoch 88 loss=0.40334 val_pr_auc=0.07688 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:49:14,493 epoch 89 loss=0.38624 val_pr_auc=0.07725 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:49:19,348 epoch 90 loss=0.39480 val_pr_auc=0.07644 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:49:24,137 epoch 91 loss=0.38664 val_pr_auc=0.07712 time=4.8s peak_gpu_mb=41910
+2026-12-04 20:49:29,008 epoch 92 loss=0.38435 val_pr_auc=0.07750 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:49:33,999 epoch 93 loss=0.38413 val_pr_auc=0.07795 (best) time=5.0s peak_gpu_mb=41910
+2026-12-04 20:49:38,803 epoch 94 loss=0.37745 val_pr_auc=0.07742 time=4.8s peak_gpu_mb=41910
+2026-12-04 20:49:43,827 epoch 95 loss=0.38479 val_pr_auc=0.07977 (best) time=5.0s peak_gpu_mb=41910
+2026-12-04 20:49:48,932 epoch 96 loss=0.37221 val_pr_auc=0.08095 (best) time=5.1s peak_gpu_mb=41910
+2026-12-04 20:49:54,018 epoch 97 loss=0.37698 val_pr_auc=0.08202 (best) time=5.1s peak_gpu_mb=41910
+2026-12-04 20:49:59,112 epoch 98 loss=0.36866 val_pr_auc=0.08361 (best) time=5.1s peak_gpu_mb=41910
+2026-12-04 20:50:03,959 epoch 99 loss=0.36631 val_pr_auc=0.08295 time=4.8s peak_gpu_mb=41910
+2026-12-04 20:50:08,896 epoch 100 loss=0.37206 val_pr_auc=0.08439 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:50:13,764 epoch 101 loss=0.36494 val_pr_auc=0.08450 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:50:18,871 epoch 102 loss=0.36213 val_pr_auc=0.08424 time=5.1s peak_gpu_mb=41910
+2026-12-04 20:50:23,735 epoch 103 loss=0.36054 val_pr_auc=0.08416 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:50:28,458 epoch 104 loss=0.35489 val_pr_auc=0.08251 time=4.7s peak_gpu_mb=41910
+2026-12-04 20:50:33,489 epoch 105 loss=0.35950 val_pr_auc=0.08252 time=5.0s peak_gpu_mb=41910
+2026-12-04 20:50:38,442 epoch 106 loss=0.34964 val_pr_auc=0.08197 time=5.0s peak_gpu_mb=41910
+2026-12-04 20:50:43,369 epoch 107 loss=0.35365 val_pr_auc=0.08029 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:50:48,296 epoch 108 loss=0.35026 val_pr_auc=0.08201 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:50:53,202 epoch 109 loss=0.34415 val_pr_auc=0.08373 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:50:58,056 epoch 110 loss=0.34851 val_pr_auc=0.08578 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:51:02,984 epoch 111 loss=0.34508 val_pr_auc=0.08808 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:51:07,872 epoch 112 loss=0.34024 val_pr_auc=0.08833 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:51:12,775 epoch 113 loss=0.33932 val_pr_auc=0.08688 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:51:17,881 epoch 114 loss=0.33868 val_pr_auc=0.08553 time=5.1s peak_gpu_mb=41910
+2026-12-04 20:51:22,730 epoch 115 loss=0.33308 val_pr_auc=0.08392 time=4.8s peak_gpu_mb=41910
+2026-12-04 20:51:27,556 epoch 116 loss=0.33891 val_pr_auc=0.08407 time=4.8s peak_gpu_mb=41910
+2026-12-04 20:51:32,356 epoch 117 loss=0.32850 val_pr_auc=0.08353 time=4.8s peak_gpu_mb=41910
+2026-12-04 20:51:37,365 epoch 118 loss=0.32719 val_pr_auc=0.08325 time=5.0s peak_gpu_mb=41910
+2026-12-04 20:51:42,266 epoch 119 loss=0.32934 val_pr_auc=0.08365 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:51:47,145 epoch 120 loss=0.32453 val_pr_auc=0.08384 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:51:52,271 epoch 121 loss=0.32207 val_pr_auc=0.08534 time=5.1s peak_gpu_mb=41910
+2026-12-04 20:51:57,243 epoch 122 loss=0.32540 val_pr_auc=0.08664 time=5.0s peak_gpu_mb=41910
+2026-12-04 20:52:02,140 epoch 123 loss=0.32014 val_pr_auc=0.08778 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:52:06,949 epoch 124 loss=0.32241 val_pr_auc=0.08842 (best) time=4.8s peak_gpu_mb=41910
+2026-12-04 20:52:11,735 epoch 125 loss=0.32534 val_pr_auc=0.08916 (best) time=4.8s peak_gpu_mb=41910
+2026-12-04 20:52:16,538 epoch 126 loss=0.32072 val_pr_auc=0.08991 (best) time=4.8s peak_gpu_mb=41910
+2026-12-04 20:52:21,445 epoch 127 loss=0.31884 val_pr_auc=0.08977 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:52:26,354 epoch 128 loss=0.31985 val_pr_auc=0.08927 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:52:31,245 epoch 129 loss=0.31829 val_pr_auc=0.08878 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:52:36,243 epoch 130 loss=0.32087 val_pr_auc=0.08813 time=5.0s peak_gpu_mb=41910
+2026-12-04 20:52:40,957 epoch 131 loss=0.32088 val_pr_auc=0.08990 time=4.7s peak_gpu_mb=41910
+2026-12-04 20:52:46,005 epoch 132 loss=0.31004 val_pr_auc=0.09179 (best) time=5.0s peak_gpu_mb=41910
+2026-12-04 20:52:51,030 epoch 133 loss=0.31171 val_pr_auc=0.09248 (best) time=5.0s peak_gpu_mb=41910
+2026-12-04 20:52:56,171 epoch 134 loss=0.29880 val_pr_auc=0.09315 (best) time=5.1s peak_gpu_mb=41910
+2026-12-04 20:53:01,049 epoch 135 loss=0.30566 val_pr_auc=0.09329 (best) time=4.9s peak_gpu_mb=41910
+2026-12-04 20:53:06,058 epoch 136 loss=0.30516 val_pr_auc=0.09322 time=5.0s peak_gpu_mb=41910
+2026-12-04 20:53:11,072 epoch 137 loss=0.30702 val_pr_auc=0.09306 time=5.0s peak_gpu_mb=41910
+2026-12-04 20:53:15,857 epoch 138 loss=0.29936 val_pr_auc=0.09277 time=4.8s peak_gpu_mb=41910
+2026-12-04 20:53:20,876 epoch 139 loss=0.29705 val_pr_auc=0.09202 time=5.0s peak_gpu_mb=41910
+2026-12-04 20:53:25,754 epoch 140 loss=0.29563 val_pr_auc=0.09197 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:53:30,647 epoch 141 loss=0.30350 val_pr_auc=0.09235 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:53:35,664 epoch 142 loss=0.29408 val_pr_auc=0.09243 time=5.0s peak_gpu_mb=41910
+2026-12-04 20:53:40,641 epoch 143 loss=0.30401 val_pr_auc=0.09350 (best) time=5.0s peak_gpu_mb=41910
+2026-12-04 20:53:45,451 epoch 144 loss=0.29864 val_pr_auc=0.09279 time=4.8s peak_gpu_mb=41910
+2026-12-04 20:53:50,349 epoch 145 loss=0.29714 val_pr_auc=0.09129 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:53:55,336 epoch 146 loss=0.29562 val_pr_auc=0.09215 time=5.0s peak_gpu_mb=41910
+2026-12-04 20:54:00,153 epoch 147 loss=0.29430 val_pr_auc=0.09198 time=4.8s peak_gpu_mb=41910
+2026-12-04 20:54:04,930 epoch 148 loss=0.29206 val_pr_auc=0.09221 time=4.8s peak_gpu_mb=41910
+2026-12-04 20:54:09,844 epoch 149 loss=0.29215 val_pr_auc=0.09280 time=4.9s peak_gpu_mb=41910
+2026-12-04 20:54:14,635 epoch 150 loss=0.29420 val_pr_auc=0.09235 time=4.8s peak_gpu_mb=41910
+2026-12-04 20:54:19,833 best epoch 143 val_pr_auc=0.09350; wrote /workspace/runs/HI-Small_20261204T204146Z_seed3
