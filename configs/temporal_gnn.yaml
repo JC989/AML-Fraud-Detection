@@ -19,9 +19,9 @@ train:
   seed: 0
   lr: 0.001
   weight_decay: 0.0001
-  max_epochs: 100
+  max_epochs: 150
   # Epochs without a validation PR-AUC improvement before stopping.
-  patience: 10
+  patience: 15
   # Validate every N epochs. Each validation pass replays the history up to the last validation day.
   eval_every: 1
   # Targets scored per backward pass. Lower it if GPU memory runs out; results are unchanged.
