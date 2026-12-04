@@ -11,6 +11,7 @@ CLEAN_TX_PATH = PARQUET_DIR / "clean_tx.parquet"
 NODES_PATH = PARQUET_DIR / "nodes.parquet"
 EDGES_PATH = PARQUET_DIR / "edges.parquet"
 SPLIT_STATS_PATH = PARQUET_DIR / "split_stats.json"
+MANIFEST_PATH = PARQUET_DIR / "manifest.json"
 PYG_DATA_PATH = PARQUET_DIR / "graph_data.pt"
 TRAIN_RATIO = 0.60
 VAL_RATIO = 0.20

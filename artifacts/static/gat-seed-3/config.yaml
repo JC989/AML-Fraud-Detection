@@ -1,0 +1,75 @@
+alert_rate: 0.001
+data_dir: /content/drive/MyDrive/AML-Fraud-Detection/data/static-pipeline
+dataset: HI-Small
+device: cuda
+epochs: 150
+feature_settings:
+  day_seconds: 86400
+  edge_categorical_cols:
+  - payment_format_id
+  - currency_id
+  - receiving_currency_id
+  edge_continuous_cols:
+  - log_amount
+  - log_amount_received
+  - is_cross_currency
+  - is_cross_bank
+  - is_self_loop
+  - hour_sin
+  - hour_cos
+  - dow_sin
+  - dow_cos
+  - log_gap_src_prev_out
+  - log_gap_src_prev_in
+  - log_gap_dst_prev_in
+  - log_src_out_24h
+  - log_dst_in_24h
+  edge_dim: 51
+  input_dim: 20
+  node_feature_cols:
+  - out_degree
+  - in_degree
+  - unique_counterparties
+  - sum_log_sent
+  - sum_log_recv
+  - mean_log_sent
+  - mean_log_recv
+  - currency_diversity
+  - max_log_sent
+  - max_log_recv
+  - std_log_sent
+  - std_log_recv
+  - cross_bank_out_ratio
+  - cross_currency_out_ratio
+  - self_loop_ratio
+  - pass_through_ratio
+  - active_days_out
+  - max_daily_out
+  - max_daily_fanout
+  - max_daily_fanin
+  node_log1p_cols:
+  - out_degree
+  - in_degree
+  - unique_counterparties
+  - sum_log_sent
+  - sum_log_recv
+  - currency_diversity
+  - active_days_out
+  - max_daily_out
+  - max_daily_fanout
+  - max_daily_fanin
+heads: 4
+hidden: 64
+lr: 0.001
+model_family: gat
+output_dir: /content/drive/MyDrive/AML-Fraud-Detection/artifacts/static
+patience: 15
+preprocessing_dir: /content/drive/MyDrive/AML-Fraud-Detection/data/parquet
+seed: 3
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+weight_decay: 0.0001
