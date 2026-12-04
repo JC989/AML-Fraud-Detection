@@ -5,3 +5,4 @@ numpy
 scikit-learn
 torch
 pytest
+xgboost>=2.1
