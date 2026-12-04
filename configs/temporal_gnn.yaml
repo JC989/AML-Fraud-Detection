@@ -1,0 +1,30 @@
+# TemporalGINE training settings. A copy is saved in every run folder.
+# The alert budget and seed list are protocol constants (docs/CONTRACTS.md,
+# sections 5-6) and are not set here.
+
+model:
+  hidden_dim: 64
+  num_layers: 2
+  time_dim: 16
+  dropout: 0.2
+  # Reverse edges with a direction flag, so embeddings reflect sent and received money.
+  bidirectional: true
+  # "add" (GIN default) or "mean" (less sensitive to transaction volume). Chosen on validation.
+  aggr: add
+  # Days of history used per scored day; null uses all earlier days. Must cover the
+  # whole training period, so training still uses the full train graph.
+  max_history_days: null
+
+train:
+  seed: 0
+  lr: 0.001
+  weight_decay: 0.0001
+  max_epochs: 150
+  # Epochs without a validation PR-AUC improvement before stopping.
+  patience: 15
+  # Early stopping cannot trigger before this epoch; early validation scores are noisy.
+  min_epochs: 50
+  # Validate every N epochs. Each validation pass replays the history up to the last validation day.
+  eval_every: 1
+  # Targets scored per backward pass. Lower it if GPU memory runs out; results are unchanged.
+  target_chunk_size: 500000
