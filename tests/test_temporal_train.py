@@ -1,12 +1,9 @@
 """Tests for temporal_gnn's train.py"""
 from __future__ import annotations
-
 import json
-
 import pytest
 import torch
 import yaml
-
 from ml.models.temporal_gnn import model as tm
 from ml.models.temporal_gnn import stream
 from ml.models.temporal_gnn import train
