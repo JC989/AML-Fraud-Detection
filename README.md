@@ -1,9 +1,9 @@
 # AML Fraud Detection
 
-Current work includes a verified, three-stage AML transaction-graph
-preprocessing pipeline, a FastAPI backend scaffold, and a Streamlit dashboard.
-The backend reports model availability, but real scoring is not available until
-the model serving adapters and trained model packages are added.
+Current work includes a verified AML transaction-graph preprocessing
+pipeline, a FastAPI static-GNN scoring backend, and a Streamlit review
+dashboard. Ten trained GraphSAGE/GAT packages are available; TemporalGINE
+serving remains unavailable until its trained package and event export exist.
 
 ## Setup
 
@@ -57,14 +57,25 @@ From this directory, install the requirements and start the API:
 
 ```powershell
 python -m pip install -r requirements.txt
-uvicorn server:app --reload
+uvicorn backend.server:app --reload
 ```
 
-`GET /health` and `GET /models` report model readiness. The dashboard routes
-return HTTP 503 with the missing model requirements until a serving adapter and
-complete model package are configured. Set `STATIC_GNN_ROOT`,
-`STATIC_GNN_CHECKPOINT`, `TEMPORAL_GINE_ROOT`, `TEMPORAL_GNN_CHECKPOINT`, and
-`TEMPORAL_GINE_EVENTS` to override the default model locations.
+The API loads complete GraphSAGE and GAT packages from `artifacts/static/`.
+The default scorer is `graphsage-seed-0`; set `STATIC_GNN_MODEL` and
+`STATIC_GNN_SEED` to choose another package. `GET /models` lists package
+readiness and `GET /models/{model_id}/artifacts` returns its JSON/YAML metadata.
+`GET /score` scores a selected test day, uses only earlier days for message
+passing, and persists scores in `artifacts/scoring/scores.sqlite3`. The first
+score request loads `graph_data.pt` and can take longer than subsequent cached
+requests.
+
+Set `STATIC_GNN_ROOT` to the static model source folder,
+`MODEL_PACKAGES_DIR` to the package directory, `TEMPORAL_GINE_ROOT` to the
+TemporalGINE source/data folder, and `AML_PARQUET_DIR` (or the individual
+`AML_EDGES_PATH`, `AML_NODES_PATH`, `AML_CLEAN_TX_PATH`, and
+`AML_GRAPH_DATA_PATH`) to override data locations. `AML_MODEL_DEVICE` accepts
+`cpu`, `cuda`, or a CUDA device name. TemporalGINE is reported as unavailable
+until its trained package, event export, and serving adapter are present.
 
 
 ## Frontend shell
@@ -101,6 +112,10 @@ The frontend expects these backend routes:
   and `notes`; persist the reviewer and decision timestamp server-side.
 - `GET /unscored?day=...` — return transactions rejected for unseen currency
   or payment format.
+- `GET /score?day=...&model=graphsage&seed=0` — return paginated ranking scores
+  for test-split transactions on the requested day.
+- `GET /models/{model_id}/artifacts` — return the selected package's metadata,
+  feature transforms, category maps, and evaluation metrics (not the checkpoint).
 
 Scores must be presented as a ranking aid, not as probabilities or verdicts.
 The queue and network use scoring results joined by `edge_id`; transaction
