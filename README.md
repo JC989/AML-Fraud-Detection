@@ -50,17 +50,23 @@ The verifier checks cleaning rules, duplicate preservation, node and edge
 integrity, leakage prevention, class imbalance, split statistics, and the PyG
 tensor contract.
 
-## Frontend shell
+## Frontend
 
-Install dependencies from `requirements.txt`, then start the dashboard:
+Install dependencies from `requirements.txt`, then start the Streamlit review
+frontend:
 
 ```powershell
 streamlit run frontend\streamlit_app.py
 ```
 
 Set `AML_API_URL` to the FastAPI base URL when it is not
-`http://localhost:8000`. The UI stays empty until the backend is available; it
-does not read model artifacts directly or fabricate sample alerts.
+`http://localhost:8000`. This repository provides the frontend only; the
+backend must serve the routes below. The UI does not read model artifacts
+directly or fabricate sample alerts. It includes a ranked alert queue, score
+distribution and sent-vs-received charts, transaction context, causal
+party-activity charts, a directed counterparty network, case-action form, and
+an unscored-transaction list. Its dark navy theme is configured in
+`.streamlit/config.toml`.
 
 The frontend expects these backend routes:
 
@@ -71,15 +77,18 @@ The frontend expects these backend routes:
   item should include `edge_id`, `score`, amount/currency fields,
   `payment_format`, `sender`, and `receiver`.
 - `GET /transactions/{edge_id}?day=...` — return transaction details plus
-  `signals` (for example, cross-currency or cross-bank) and sender/receiver
-  node IDs. Signals describe attributes, not model explanations.
+  `amount_paid`, `amount_received`, `payment_currency`, `receiving_currency`,
+  `payment_format`, `sender`, `receiver`, `signals` (for example,
+  cross-currency or cross-bank), and sender/receiver node IDs. Signals describe
+  attributes, not model explanations.
 - `GET /accounts/{node_id}/activity?before_day=...` — return `daily_activity`
   with `day`, `sent_amount`, and `received_amount` fields per day,
   `counterparties`, `burst_days`, `pass_through_count`, and
   `pass_through_events`; the backend must use only transactions from days
   before the scored day.
 - `GET /transactions/{edge_id}/network?day=...` — return directed `edges`
-  with counterparties and each edge's flagged status.
+  with `sender_node_id`, `receiver_node_id`, `edge_id`, `score`, and `flagged`
+  fields so the UI can draw counterparties and highlight flagged links.
 - `POST /transactions/{edge_id}/case-actions` — accept `decision`, `reviewer`,
   and `notes`; persist the reviewer and decision timestamp server-side.
 - `GET /unscored?day=...` — return transactions rejected for unseen currency
