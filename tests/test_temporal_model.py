@@ -1,12 +1,7 @@
-"""Tests for temporal_gnn's model.py.
-
-The model runs on the real exporter output with real feature sizes.
-"""
+"""Tests for temporal_gnn's model.py."""
 from __future__ import annotations
-
 import pytest
 import torch
-
 from ml.models.temporal_gnn import model as tm
 from ml.models.temporal_gnn import stream
 
@@ -163,3 +158,25 @@ def test_ages_capped_at_training_maximum(saved):
         a = net.encode(saved["x"], history, int(ev.t[2]) + 30 * tm.DAY_SECONDS)
         b = net.encode(saved["x"], history, int(ev.t[2]) + 31 * tm.DAY_SECONDS)
     assert torch.equal(a, b)
+
+
+@pytest.mark.parametrize("aggr", ["add", "mean"])
+@pytest.mark.parametrize("bidirectional", [True, False])
+@pytest.mark.parametrize("chunk", [1, 3, 10_000])
+def test_chunked_encoding_matches_full(saved, aggr, bidirectional, chunk):
+    ev = saved["events"]
+    net = _model(saved, aggr=aggr, bidirectional=bidirectional, max_history_days=3)
+    net.max_age_seconds.fill_(2 * tm.DAY_SECONDS)  # exercise the age cap too
+    history = tm.EventHistory()
+    history.update(_batch(ev, slice(0, 9)))
+    ref = int(ev.t[8]) + 3600
+    with torch.no_grad():
+        full = net.encode(saved["x"], history, ref)
+        chunked = net.encode(saved["x"], history, ref, edge_chunk_size=chunk)
+    assert torch.allclose(full, chunked, atol=1e-5)
+
+
+def test_chunked_encoding_refused_in_training_mode(saved):
+    net = _model(saved).train()
+    with pytest.raises(ValueError, match="scoring"):
+        net.encode(saved["x"], tm.EventHistory(), 0, edge_chunk_size=10)

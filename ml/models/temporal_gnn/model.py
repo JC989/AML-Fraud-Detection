@@ -143,8 +143,17 @@ class TemporalGINE(nn.Module):
             nn.Linear(hidden_dim, 1),
         )
 
-    def encode(self, x: Tensor, history: EventHistory, ref_time: int) -> Tensor:
-        """Node embeddings from the history graph at ``ref_time``."""
+    def encode(self, x: Tensor, history: EventHistory, ref_time: int, edge_chunk_size: int | None = None) -> Tensor:
+        """Node embeddings from the history graph at ``ref_time``.
+
+        With ``edge_chunk_size`` (scoring only), messages are computed over that
+        many edges at a time. The result is the same up to float rounding, and
+        peak memory no longer grows with the full edge count.
+        """
+        if edge_chunk_size is not None:
+            if self.training:
+                raise ValueError("edge_chunk_size is for scoring; call net.eval() first")
+            return self._encode_chunked(x, history, ref_time, edge_chunk_size)
         edge_index, msg, age, direction = history.graph(
             ref_time, self.msg_dim, self.bidirectional, x.device, self.window_seconds
         )
@@ -159,6 +168,35 @@ class TemporalGINE(nn.Module):
             # Residual update; sum aggregation can be large for hub accounts, so normalize.
             h = norm(h + conv(h, edge_index, edge_attr))
             h = nn.functional.dropout(torch.relu(h), p=self.dropout, training=self.training)
+        return h
+
+    def _encode_chunked(self, x: Tensor, history: EventHistory, ref_time: int, chunk: int) -> Tensor:
+        """Same computation as GINEConv, without materializing per-edge tensors for every edge."""
+        edge_index, msg, age, _ = history.graph(ref_time, self.msg_dim, False, x.device, self.window_seconds)
+        if float(self.max_age_seconds) > 0:
+            age = age.clamp(max=float(self.max_age_seconds))
+        src, dst = edge_index
+        # Reverse edges reuse the same event features with the direction flag set to 1.
+        passes = [(src, dst, 0.0)] + ([(dst, src, 1.0)] if self.bidirectional else [])
+        h = torch.relu(self.node_in(x))
+        for conv, norm in zip(self.convs, self.norms):
+            agg = torch.zeros_like(h)
+            count = torch.zeros(len(h), device=h.device) if conv.aggr == "mean" else None
+            for s_idx, d_idx, flag in passes:
+                for start in range(0, len(s_idx), chunk):
+                    sl = slice(start, start + chunk)
+                    n = len(s_idx[sl])
+                    edge_attr = torch.cat(
+                        [msg[sl], self.time_enc(age[sl]), torch.full((n, 1), flag, device=h.device)], dim=-1
+                    )
+                    m = (h[s_idx[sl]] + conv.lin(edge_attr)).relu()
+                    agg.scatter_add_(0, d_idx[sl].unsqueeze(-1).expand_as(m), m)
+                    if count is not None:
+                        count.scatter_add_(0, d_idx[sl], torch.ones(n, device=h.device))
+            if count is not None:
+                agg = agg / count.clamp(min=1).unsqueeze(-1)
+            h = norm(h + conv.nn(agg + (1 + conv.eps) * h))
+            h = torch.relu(h)
         return h
 
     def score(self, h: Tensor, targets: EventBatch) -> Tensor:
