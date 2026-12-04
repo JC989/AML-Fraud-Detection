@@ -1,8 +1,9 @@
 # AML Fraud Detection
 
-Current work is focused on a verified, three-stage AML transaction-graph
-preprocessing pipeline. Model training, backend, and frontend components are
-not included yet.
+Current work includes a verified AML transaction-graph preprocessing
+pipeline, a FastAPI static-GNN scoring backend, and a Streamlit review
+dashboard. Trained packages are available for GraphSAGE, GAT, XGBoost GBT, and
+TemporalGINE, with five seeds for each family.
 
 ## Setup
 
@@ -49,3 +50,88 @@ python -m ml.verify_pipeline
 The verifier checks cleaning rules, duplicate preservation, node and edge
 integrity, leakage prevention, class imbalance, split statistics, and the PyG
 tensor contract.
+
+## Run the backend
+
+From this directory, install the requirements and start the API:
+
+```powershell
+python -m pip install -r requirements.txt
+uvicorn backend.server:app --reload
+```
+
+The API loads packages from `artifacts/static/`, `artifacts/gbt/`, and
+`artifacts/temporal/`. The default scorer is `graphsage-seed-0`; set
+`AML_DEFAULT_MODEL` and `AML_DEFAULT_SEED` to change it. `GET /models` lists all
+ready packages and reports any device-specific scoring limitations.
+`GET /models/{model_id}/artifacts` returns the package metadata,
+and `GET /model-results` returns the saved across-seed evaluation summaries.
+`GET /score` scores one model's test transactions for a day; the `model`
+parameter accepts a family (`gbt`, `graphsage`, `gat`, or `temporal-gine`) or a
+full package ID such as `gbt-seed-0`. `GET /score/compare` scores the same
+test-split transaction IDs for multiple packages and aligns their outputs by
+`edge_id`. Scores are persisted in `artifacts/scoring/scores.sqlite3`.
+
+Set `STATIC_GNN_ROOT` and `TEMPORAL_GINE_ROOT` to the model source folders.
+Package roots can be overridden with `STATIC_GNN_PACKAGES_DIR`,
+`GBT_MODEL_PACKAGES_DIR`, and `TEMPORAL_GINE_PACKAGES_DIR`; the older
+`MODEL_PACKAGES_DIR` setting remains an alias for the static package root. Set
+`AML_PARQUET_DIR` (or `AML_EDGES_PATH`, `AML_NODES_PATH`, `AML_CLEAN_TX_PATH`,
+and `AML_GRAPH_DATA_PATH`) to override data locations. `AML_MODEL_DEVICE`
+accepts `cpu`, `cuda`, or a CUDA device name. TemporalGINE uses the trained
+checkpoint with the same causal history and graph features as the static
+models. GAT inference on large histories requires CUDA.
+
+
+## Frontend shell
+
+Install dependencies from `requirements.txt`, then start the dashboard:
+
+```powershell
+streamlit run frontend\streamlit_app.py
+```
+
+Set `AML_API_URL` to the FastAPI base URL when it is not
+`http://localhost:8000`. The UI stays empty until the backend is available; it
+does not read model artifacts directly or fabricate sample alerts.
+
+The sidebar lets reviewers choose a trained package. **Compare models** shows
+scores for matching test transactions across selected packages; **Model
+results** displays the saved per-seed evaluation summaries. The current
+TemporalGINE packages contain validation metrics only, so their test metrics
+are shown as not evaluated.
+
+The frontend expects these backend routes:
+
+- `GET /alerts` — flagged rows ordered by descending score; accepts optional `day`,
+  `score_min`, `score_max`, `amount_min`, `amount_max`, `payment_format`,
+  `currency`, and `bank` query parameters. Currency and bank filters should
+  match either transaction party. Return `{"day": ..., "items": [...]}`. Each
+  item should include `edge_id`, `score`, amount/currency fields,
+  `payment_format`, `sender`, and `receiver`.
+- `GET /transactions/{edge_id}?day=...` — return transaction details plus
+  `signals` (for example, cross-currency or cross-bank) and sender/receiver
+  node IDs. Signals describe attributes, not model explanations.
+- `GET /accounts/{node_id}/activity?before_day=...` — return `daily_activity`
+  with `day`, `sent_amount`, and `received_amount` fields per day,
+  `counterparties`, `burst_days`, `pass_through_count`, and
+  `pass_through_events`; the backend must use only transactions from days
+  before the scored day.
+- `GET /transactions/{edge_id}/network?day=...` — return directed `edges`
+  with counterparties and each edge's flagged status.
+- `POST /transactions/{edge_id}/case-actions` — accept `decision`, `reviewer`,
+  and `notes`; persist the reviewer and decision timestamp server-side.
+- `GET /unscored?day=...` — return transactions rejected for unseen currency
+  or payment format.
+- `GET /score?day=...&model=graphsage&seed=0` — return paginated ranking scores
+  for test-split transactions on the requested day.
+- `GET /score/compare?day=...&models=gbt-seed-0&models=graphsage-seed-0` —
+  return paginated scores aligned by test transaction ID.
+- `GET /model-results` — return saved across-seed metric summaries for each
+  model family; TemporalGINE test metrics are `null` until evaluated.
+- `GET /models/{model_id}/artifacts` — return the selected package's metadata,
+  feature transforms, category maps, and evaluation metrics (not the checkpoint).
+
+Scores must be presented as a ranking aid, not as probabilities or verdicts.
+The queue and network use scoring results joined by `edge_id`; transaction
+history must not include the scored day or later activity.

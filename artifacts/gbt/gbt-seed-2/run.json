@@ -1,0 +1,30 @@
+{
+  "dataset": "HI-Small",
+  "git_commit": "17581564f7efdf0cd82263e810e9eb620a5855a6",
+  "model_family": "gbt",
+  "seed": 2,
+  "device": "cuda",
+  "started_at": "2026-12-04T21:08:12.863336+00:00",
+  "ended_at": "2026-12-04T21:12:49.166062+00:00",
+  "library_versions": {
+    "python": "3.13.16",
+    "xgboost": "3.4.1",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scikit_learn": "1.6.1",
+    "duckdb": "1.3.2",
+    "torch": "2.14.1+cu130",
+    "pyyaml": "6.0.4"
+  },
+  "train_transactions": 3047007,
+  "validation_transactions": 1015670,
+  "test_transactions": 1015668,
+  "best_iteration": 286,
+  "transductive_node_ids": true,
+  "causal_rule": "causal-day-v1",
+  "train_full_graph_limitation": false,
+  "deterministic_algorithms_requested": true,
+  "nondeterministic_ops": [
+    "cuda hist atomic adds may vary slightly across runs"
+  ]
+}
