@@ -1,0 +1,6 @@
+{
+  "model_version": "gbt-seed-1",
+  "source_run_id": "gbt-seed-1",
+  "training_dataset": "HI-Small",
+  "model_family": "gbt"
+}
