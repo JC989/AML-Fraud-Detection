@@ -9,6 +9,7 @@ event's time and order instead of building one static graph.
 from __future__ import annotations
 
 import argparse
+import hashlib
 from pathlib import Path
 
 import numpy as np
@@ -48,7 +49,7 @@ def feature_layout(edges: dict) -> dict:
 
 def build_temporal(nodes: dict, edges: dict) -> dict:
     """Build the ordered event sequence and its day index from the Parquet tables."""
-    # edge_id is assigned in time order with a deterministic tie-break (02_build_graph.py),
+    # edge_id is assigned in time order (02_build_graph.py),
     # so sorting by it gives the event order the protocol requires.
     order = np.argsort(edges["edge_id"], kind="stable")
     edges = {name: values[order] for name, values in edges.items()}
@@ -106,6 +107,8 @@ def main() -> None:
 
     nodes, edges = load_tables(args.nodes, args.edges)
     out = build_temporal(nodes, edges)
+    # Identifies the edges.parquet build, so scores are joined only across matching builds.
+    out["edges_sha256"] = hashlib.sha256(args.edges.read_bytes()).hexdigest()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     torch.save(out, args.output)
 

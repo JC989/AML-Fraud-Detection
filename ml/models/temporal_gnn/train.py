@@ -1,18 +1,7 @@
 """Train TemporalGINE and select it on validation.
 
 This script never scores the test split. Test evaluation is a separate step,
-run once per trained model after the configuration is fixed
-(docs/CONTRACTS.md, sections 5 and 6).
-
-Usage::
-
-    python -m ml.models.temporal_gnn.train --seed 0 --out-dir runs
-
-On GPUs, set PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid
-out-of-memory errors from fragmentation during validation.
-
-Writes ``<out-dir>/<dataset>_<run-id>/`` with config.yaml, run.json,
-checkpoint.pt, metrics.json, threshold.json, and train.log.
+run once per trained model after the configuration is fixed.
 """
 from __future__ import annotations
 
@@ -281,6 +270,8 @@ def main(argv: list[str] | None = None) -> Path:
             "events_path": str(args.events),
             "events_sha256": sha256_file(args.events),
             "events_format_version": data["format_version"],
+            # None for event files written before the checksum was recorded.
+            "edges_sha256": data.get("edges_sha256"),
             "feature_layout_hash": layout_hash(layout),
             "rows": counts,
             "positives": positives,

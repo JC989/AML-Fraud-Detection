@@ -24,6 +24,8 @@ Model-specific details including architecture, layer sizes, and hyperparameter s
 
 Threshold files are not pipeline outputs. Each trained model package stores its own threshold, see section 7.
 
+**Transaction IDs:** `edge_id` is the transaction's rank when transactions are sorted by timestamp and then by every remaining transaction column, so the same input always produces the same IDs. Many transactions share a timestamp, sender, and receiver; without the remaining columns their order, and therefore their IDs, can differ between pipeline runs. Scores from different models are joined on `edge_id` only when both models were built from the same `edges.parquet`, identified by its SHA-256 checksum. This applies to model comparisons, combined models, and the scoring engine.
+
 **Splits:** transactions are sorted by timestamp and assigned by rank: first **60%** train, next **20%** validation, last **20%** test. Split ratios are defined in `ml/config.py`.
 
 **Node features:** the list in `ml/config.py` (`NODE_FEATURE_COLS`). Node features are computed from **training edges only**. Heavy-tailed counts are log-transformed (`NODE_LOG1P_COLS`).
@@ -91,6 +93,7 @@ Rules:
 - Score-distribution shift from validation to test, so drift is measured rather than assumed.
 - Threshold value and how it was chosen, plus the F1-optimal threshold and its F1 as context.
 - Baseline comparison (gradient-boosted tree model, same splits and rules)
+- Scheme detection at the alert budget (test), reported as a secondary metric. A scheme is one laundering attempt in the dataset's patterns file (for HI-Small, `HI-Small_Patterns.txt`), matched to transactions by time, sender, receiver, amounts, and payment format. A scheme counts as detected when at least one of its test transactions is flagged, since an investigation opens on the whole scheme. Reports give the share of test schemes detected, overall and by pattern type, and state the share of laundering transactions that belong to a recorded scheme. `ml/eval/compare_models.py` computes this report.
 
 **Class imbalance:** loss weights come from training labels only.
 
@@ -99,7 +102,7 @@ Rules:
 Every training run writes one output folder, named by dataset and run ID. It contains:
 
 - `config.yaml`: a copy of the exact settings used.
-- `run.json`: git commit hash, random seed, library versions, dataset name, row counts, and start and end times.
+- `run.json`: git commit hash, random seed, library versions, dataset name, row counts, start and end times, and the SHA-256 checksum of the `edges.parquet` the run's inputs were built from.
 - `checkpoint.pt`: the best model by validation PR-AUC.
 - `metrics.json`: the required reports from section 5.
 - `threshold.json`: the threshold and how it was chosen.
