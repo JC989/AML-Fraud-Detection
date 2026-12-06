@@ -1,40 +1,73 @@
 {
   "model_family": "temporal_gnn",
   "seed": 0,
-  "best_epoch": 148,
+  "best_epoch": 269,
   "train": {
     "transactions": 3047007,
     "positives": 2298,
     "suspicious_rate": 0.000754182692617178
   },
   "validation": {
-    "pr_auc": 0.1198310506993579,
-    "roc_auc": 0.8935729633409122,
-    "threshold": 0.9711455327047068,
+    "pr_auc": 0.14194621252459208,
+    "roc_auc": 0.8926019801691155,
+    "threshold": 0.9811104485153358,
     "alerts": 1015,
-    "precision_at_budget": 0.21083743842364533,
-    "recall_at_budget": 0.1977818853974122,
+    "precision_at_budget": 0.21280788177339902,
+    "recall_at_budget": 0.19963031423290203,
     "best_possible_recall_at_budget": 0.9380776340110906,
-    "f1_optimal_threshold": 0.9816465199435594,
-    "f1_optimal_f1": 0.20986954055587068,
+    "f1_optimal_threshold": 0.9912325019880566,
+    "f1_optimal_f1": 0.218863361547763,
     "suspicious_rate": 0.0010653066448748118,
     "score_distribution": {
-      "mean": 0.0776741148334743,
-      "std": 0.19221452080692164,
-      "min": 1.0185158613458337e-06,
-      "max": 0.9996313945516122
+      "mean": 0.06930586645032714,
+      "std": 0.19207980049745563,
+      "min": 8.214308360757225e-10,
+      "max": 0.9999071271533241
     },
     "daily_alert_counts": {
-      "5": 339,
-      "6": 440,
-      "7": 236
+      "5": 338,
+      "6": 453,
+      "7": 224
     }
   },
-  "test": null,
-  "best_validation_pr_auc": 0.1198310506993579,
+  "test": {
+    "pr_auc": 0.09421552632307201,
+    "roc_auc": 0.8915559793751403,
+    "threshold": 0.9811104485153358,
+    "alerts": 1290,
+    "precision_at_budget": 0.2116279069767442,
+    "recall_at_budget": 0.15191986644407346,
+    "best_possible_recall_at_budget": 0.5648302726766834,
+    "f1_optimal_threshold": 0.9912325019880566,
+    "f1_optimal_f1": 0.14989979959919839,
+    "suspicious_rate": 0.0017692789376055956,
+    "score_distribution": {
+      "mean": 0.06490274242378095,
+      "std": 0.18794154491395745,
+      "min": 5.065478478919969e-10,
+      "max": 0.9998977362326908
+    },
+    "daily_alert_counts": {
+      "7": 117,
+      "8": 495,
+      "9": 575,
+      "10": 43,
+      "11": 25,
+      "12": 19,
+      "13": 10,
+      "14": 2,
+      "15": 2,
+      "16": 2,
+      "17": 0
+    }
+  },
+  "best_validation_pr_auc": 0.14194621252459208,
   "known_limitations": [
     "Training uses the full train graph, so training edges can see later training edges (docs/CONTRACTS.md, section 4).",
     "Node IDs and categorical vocabularies are built over the full dataset (transductive setup)."
   ],
-  "test_note": "not evaluated yet; run evaluate.py --test once the configuration is fixed"
+  "score_distribution_shift": {
+    "mean_delta": -0.00440312402654619,
+    "std_delta": -0.004138255583498174
+  }
 }

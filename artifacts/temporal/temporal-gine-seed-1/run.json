@@ -1,10 +1,10 @@
 {
-  "run_id": "20261204T201959Z_seed1",
+  "run_id": "20261205T222536Z_seed1",
   "dataset": "HI-Small",
   "model_family": "temporal_gnn",
   "seed": 1,
   "git": {
-    "commit": "cec787431aec5bb55c174db82cb6865a0e70b17a",
+    "commit": "55cb61d592b534397989d4c3c88bdb3be0fe035d",
     "dirty": false
   },
   "versions": {
@@ -15,8 +15,8 @@
     "scikit_learn": "1.9.1"
   },
   "device": "cuda",
-  "gpu": "NVIDIA RTX 6000 Ada Generation",
-  "events_path": "data/parquet/temporal_events.pt",
+  "gpu": "NVIDIA L40S",
+  "events_path": "/workspace/AML-Fraud-Detection/data/parquet/temporal_events.pt",
   "events_sha256": "0c432d7501537679aea62c79bd345f8cfb90abd0d1c47ff14916176e7876142c",
   "events_format_version": 2,
   "feature_layout_hash": "badd6df83f24de32f5f0bca511f39e811f405be3be0c8d3a4029ce809dae0c74",
@@ -31,11 +31,11 @@
   },
   "num_nodes": 515088,
   "pos_weight": 1324.9385986328125,
-  "epochs_run": 150,
-  "best_epoch": 148,
+  "epochs_run": 316,
+  "best_epoch": 286,
   "peak_gpu_bytes": 43946006528,
   "nondeterministic_ops": [],
-  "started": "2026-12-04T20:19:59.986204+00:00",
-  "ended": "2026-12-04T20:32:20.134637+00:00",
-  "duration_seconds": 740.148433
+  "started": "2026-12-05T22:25:36.136841+00:00",
+  "ended": "2026-12-05T22:57:25.544142+00:00",
+  "duration_seconds": 1909.407301
 }
