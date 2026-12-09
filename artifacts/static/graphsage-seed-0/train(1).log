@@ -1,0 +1,234 @@
+start model=graphsage seed=0 device=cuda train_tx=3,047,007 in_dim=20 edge_dim=51
+epoch=001 train_loss=1.396010 val_pr_auc=0.001535 best_val_pr_auc=0.001535 stale=0/30 dt=1.9s *
+epoch=002 train_loss=1.368709 val_pr_auc=0.001475 best_val_pr_auc=0.001535 stale=1/30 dt=1.5s
+epoch=003 train_loss=1.347106 val_pr_auc=0.001568 best_val_pr_auc=0.001568 stale=0/30 dt=1.2s *
+epoch=004 train_loss=1.330386 val_pr_auc=0.001686 best_val_pr_auc=0.001686 stale=0/30 dt=1.1s *
+epoch=005 train_loss=1.312710 val_pr_auc=0.001811 best_val_pr_auc=0.001811 stale=0/30 dt=1.1s *
+epoch=006 train_loss=1.292467 val_pr_auc=0.001933 best_val_pr_auc=0.001933 stale=0/30 dt=1.1s *
+epoch=007 train_loss=1.271966 val_pr_auc=0.002054 best_val_pr_auc=0.002054 stale=0/30 dt=1.1s *
+epoch=008 train_loss=1.252517 val_pr_auc=0.002161 best_val_pr_auc=0.002161 stale=0/30 dt=1.2s *
+epoch=009 train_loss=1.233146 val_pr_auc=0.002257 best_val_pr_auc=0.002257 stale=0/30 dt=1.2s *
+epoch=010 train_loss=1.212672 val_pr_auc=0.002337 best_val_pr_auc=0.002337 stale=0/30 dt=1.2s *
+epoch=011 train_loss=1.188189 val_pr_auc=0.002381 best_val_pr_auc=0.002381 stale=0/30 dt=1.2s *
+epoch=012 train_loss=1.164352 val_pr_auc=0.002388 best_val_pr_auc=0.002388 stale=0/30 dt=1.4s *
+epoch=013 train_loss=1.138333 val_pr_auc=0.002379 best_val_pr_auc=0.002388 stale=1/30 dt=1.4s
+epoch=014 train_loss=1.110538 val_pr_auc=0.002402 best_val_pr_auc=0.002402 stale=0/30 dt=1.4s *
+epoch=015 train_loss=1.086802 val_pr_auc=0.002479 best_val_pr_auc=0.002479 stale=0/30 dt=1.2s *
+epoch=016 train_loss=1.057376 val_pr_auc=0.002608 best_val_pr_auc=0.002608 stale=0/30 dt=1.1s *
+epoch=017 train_loss=1.032636 val_pr_auc=0.002907 best_val_pr_auc=0.002907 stale=0/30 dt=1.1s *
+epoch=018 train_loss=1.008270 val_pr_auc=0.003012 best_val_pr_auc=0.003012 stale=0/30 dt=1.1s *
+epoch=019 train_loss=0.985167 val_pr_auc=0.003252 best_val_pr_auc=0.003252 stale=0/30 dt=1.1s *
+epoch=020 train_loss=0.965215 val_pr_auc=0.003133 best_val_pr_auc=0.003252 stale=1/30 dt=1.2s
+epoch=021 train_loss=0.947164 val_pr_auc=0.003292 best_val_pr_auc=0.003292 stale=0/30 dt=1.2s *
+epoch=022 train_loss=0.927723 val_pr_auc=0.003573 best_val_pr_auc=0.003573 stale=0/30 dt=1.2s *
+epoch=023 train_loss=0.912657 val_pr_auc=0.003776 best_val_pr_auc=0.003776 stale=0/30 dt=1.1s *
+epoch=024 train_loss=0.899265 val_pr_auc=0.003838 best_val_pr_auc=0.003838 stale=0/30 dt=1.7s *
+epoch=025 train_loss=0.885147 val_pr_auc=0.004060 best_val_pr_auc=0.004060 stale=0/30 dt=1.5s *
+epoch=026 train_loss=0.867560 val_pr_auc=0.004669 best_val_pr_auc=0.004669 stale=0/30 dt=1.4s *
+epoch=027 train_loss=0.848543 val_pr_auc=0.005306 best_val_pr_auc=0.005306 stale=0/30 dt=1.4s *
+epoch=028 train_loss=0.836235 val_pr_auc=0.005620 best_val_pr_auc=0.005620 stale=0/30 dt=1.2s *
+epoch=029 train_loss=0.818643 val_pr_auc=0.006671 best_val_pr_auc=0.006671 stale=0/30 dt=1.2s *
+epoch=030 train_loss=0.797161 val_pr_auc=0.008007 best_val_pr_auc=0.008007 stale=0/30 dt=1.2s *
+epoch=031 train_loss=0.785418 val_pr_auc=0.009063 best_val_pr_auc=0.009063 stale=0/30 dt=1.2s *
+epoch=032 train_loss=0.769204 val_pr_auc=0.009820 best_val_pr_auc=0.009820 stale=0/30 dt=1.2s *
+epoch=033 train_loss=0.758611 val_pr_auc=0.011005 best_val_pr_auc=0.011005 stale=0/30 dt=1.1s *
+epoch=034 train_loss=0.746655 val_pr_auc=0.013257 best_val_pr_auc=0.013257 stale=0/30 dt=1.1s *
+epoch=035 train_loss=0.728907 val_pr_auc=0.015059 best_val_pr_auc=0.015059 stale=0/30 dt=1.6s *
+epoch=036 train_loss=0.715212 val_pr_auc=0.017056 best_val_pr_auc=0.017056 stale=0/30 dt=1.4s *
+epoch=037 train_loss=0.702563 val_pr_auc=0.020052 best_val_pr_auc=0.020052 stale=0/30 dt=1.5s *
+epoch=038 train_loss=0.691087 val_pr_auc=0.022581 best_val_pr_auc=0.022581 stale=0/30 dt=1.2s *
+epoch=039 train_loss=0.684282 val_pr_auc=0.023294 best_val_pr_auc=0.023294 stale=0/30 dt=1.2s *
+epoch=040 train_loss=0.672315 val_pr_auc=0.025184 best_val_pr_auc=0.025184 stale=0/30 dt=1.2s *
+epoch=041 train_loss=0.660369 val_pr_auc=0.027875 best_val_pr_auc=0.027875 stale=0/30 dt=1.1s *
+epoch=042 train_loss=0.655547 val_pr_auc=0.028196 best_val_pr_auc=0.028196 stale=0/30 dt=1.2s *
+epoch=043 train_loss=0.641805 val_pr_auc=0.029638 best_val_pr_auc=0.029638 stale=0/30 dt=1.1s *
+epoch=044 train_loss=0.632293 val_pr_auc=0.031476 best_val_pr_auc=0.031476 stale=0/30 dt=1.2s *
+epoch=045 train_loss=0.627649 val_pr_auc=0.030835 best_val_pr_auc=0.031476 stale=1/30 dt=1.2s
+epoch=046 train_loss=0.618272 val_pr_auc=0.031101 best_val_pr_auc=0.031476 stale=2/30 dt=1.2s
+epoch=047 train_loss=0.605393 val_pr_auc=0.033049 best_val_pr_auc=0.033049 stale=0/30 dt=1.4s *
+epoch=048 train_loss=0.599859 val_pr_auc=0.032614 best_val_pr_auc=0.033049 stale=1/30 dt=1.4s
+epoch=049 train_loss=0.593475 val_pr_auc=0.032370 best_val_pr_auc=0.033049 stale=2/30 dt=1.4s
+epoch=050 train_loss=0.585703 val_pr_auc=0.033684 best_val_pr_auc=0.033684 stale=0/30 dt=1.2s *
+epoch=051 train_loss=0.575437 val_pr_auc=0.032803 best_val_pr_auc=0.033684 stale=1/30 dt=1.2s
+epoch=052 train_loss=0.569715 val_pr_auc=0.032352 best_val_pr_auc=0.033684 stale=2/30 dt=1.1s
+epoch=053 train_loss=0.565708 val_pr_auc=0.033108 best_val_pr_auc=0.033684 stale=3/30 dt=1.1s
+epoch=054 train_loss=0.556614 val_pr_auc=0.032840 best_val_pr_auc=0.033684 stale=4/30 dt=1.1s
+epoch=055 train_loss=0.547739 val_pr_auc=0.032401 best_val_pr_auc=0.033684 stale=5/30 dt=1.1s
+epoch=056 train_loss=0.541389 val_pr_auc=0.032992 best_val_pr_auc=0.033684 stale=6/30 dt=1.1s
+epoch=057 train_loss=0.533525 val_pr_auc=0.033131 best_val_pr_auc=0.033684 stale=7/30 dt=1.2s
+epoch=058 train_loss=0.530697 val_pr_auc=0.033373 best_val_pr_auc=0.033684 stale=8/30 dt=1.2s
+epoch=059 train_loss=0.524059 val_pr_auc=0.033991 best_val_pr_auc=0.033991 stale=0/30 dt=1.4s *
+epoch=060 train_loss=0.517781 val_pr_auc=0.033876 best_val_pr_auc=0.033991 stale=1/30 dt=1.4s
+epoch=061 train_loss=0.512109 val_pr_auc=0.033913 best_val_pr_auc=0.033991 stale=2/30 dt=1.5s
+epoch=062 train_loss=0.506646 val_pr_auc=0.034304 best_val_pr_auc=0.034304 stale=0/30 dt=1.1s *
+epoch=063 train_loss=0.500217 val_pr_auc=0.034460 best_val_pr_auc=0.034460 stale=0/30 dt=1.1s *
+epoch=064 train_loss=0.497678 val_pr_auc=0.034897 best_val_pr_auc=0.034897 stale=0/30 dt=1.1s *
+epoch=065 train_loss=0.491203 val_pr_auc=0.035197 best_val_pr_auc=0.035197 stale=0/30 dt=1.1s *
+epoch=066 train_loss=0.484738 val_pr_auc=0.035290 best_val_pr_auc=0.035290 stale=0/30 dt=1.1s *
+epoch=067 train_loss=0.481645 val_pr_auc=0.035758 best_val_pr_auc=0.035758 stale=0/30 dt=1.2s *
+epoch=068 train_loss=0.478291 val_pr_auc=0.036211 best_val_pr_auc=0.036211 stale=0/30 dt=1.2s *
+epoch=069 train_loss=0.471271 val_pr_auc=0.036660 best_val_pr_auc=0.036660 stale=0/30 dt=1.2s *
+epoch=070 train_loss=0.469701 val_pr_auc=0.037000 best_val_pr_auc=0.037000 stale=0/30 dt=1.4s *
+epoch=071 train_loss=0.464769 val_pr_auc=0.037279 best_val_pr_auc=0.037279 stale=0/30 dt=1.4s *
+epoch=072 train_loss=0.462825 val_pr_auc=0.037612 best_val_pr_auc=0.037612 stale=0/30 dt=1.4s *
+epoch=073 train_loss=0.456627 val_pr_auc=0.037981 best_val_pr_auc=0.037981 stale=0/30 dt=1.3s *
+epoch=074 train_loss=0.451332 val_pr_auc=0.038856 best_val_pr_auc=0.038856 stale=0/30 dt=1.1s *
+epoch=075 train_loss=0.447065 val_pr_auc=0.039335 best_val_pr_auc=0.039335 stale=0/30 dt=1.1s *
+epoch=076 train_loss=0.445527 val_pr_auc=0.040410 best_val_pr_auc=0.040410 stale=0/30 dt=1.1s *
+epoch=077 train_loss=0.441231 val_pr_auc=0.040978 best_val_pr_auc=0.040978 stale=0/30 dt=1.1s *
+epoch=078 train_loss=0.436288 val_pr_auc=0.041281 best_val_pr_auc=0.041281 stale=0/30 dt=1.1s *
+epoch=079 train_loss=0.435157 val_pr_auc=0.042042 best_val_pr_auc=0.042042 stale=0/30 dt=1.1s *
+epoch=080 train_loss=0.430212 val_pr_auc=0.041898 best_val_pr_auc=0.042042 stale=1/30 dt=1.1s
+epoch=081 train_loss=0.424894 val_pr_auc=0.042569 best_val_pr_auc=0.042569 stale=0/30 dt=1.2s *
+epoch=082 train_loss=0.421357 val_pr_auc=0.043371 best_val_pr_auc=0.043371 stale=0/30 dt=1.4s *
+epoch=083 train_loss=0.419418 val_pr_auc=0.043287 best_val_pr_auc=0.043371 stale=1/30 dt=1.4s
+epoch=084 train_loss=0.415458 val_pr_auc=0.044355 best_val_pr_auc=0.044355 stale=0/30 dt=1.4s *
+epoch=085 train_loss=0.415432 val_pr_auc=0.045029 best_val_pr_auc=0.045029 stale=0/30 dt=1.2s *
+epoch=086 train_loss=0.408776 val_pr_auc=0.044488 best_val_pr_auc=0.045029 stale=1/30 dt=1.1s
+epoch=087 train_loss=0.411711 val_pr_auc=0.046003 best_val_pr_auc=0.046003 stale=0/30 dt=1.1s *
+epoch=088 train_loss=0.406902 val_pr_auc=0.046335 best_val_pr_auc=0.046335 stale=0/30 dt=1.1s *
+epoch=089 train_loss=0.401249 val_pr_auc=0.045838 best_val_pr_auc=0.046335 stale=1/30 dt=1.1s
+epoch=090 train_loss=0.404324 val_pr_auc=0.047477 best_val_pr_auc=0.047477 stale=0/30 dt=1.1s *
+epoch=091 train_loss=0.396287 val_pr_auc=0.047592 best_val_pr_auc=0.047592 stale=0/30 dt=1.2s *
+epoch=092 train_loss=0.395049 val_pr_auc=0.047329 best_val_pr_auc=0.047592 stale=1/30 dt=1.1s
+epoch=093 train_loss=0.391246 val_pr_auc=0.049051 best_val_pr_auc=0.049051 stale=0/30 dt=1.2s *
+epoch=094 train_loss=0.392477 val_pr_auc=0.049327 best_val_pr_auc=0.049327 stale=0/30 dt=1.4s *
+epoch=095 train_loss=0.389593 val_pr_auc=0.048863 best_val_pr_auc=0.049327 stale=1/30 dt=1.4s
+epoch=096 train_loss=0.385886 val_pr_auc=0.050450 best_val_pr_auc=0.050450 stale=0/30 dt=1.4s *
+epoch=097 train_loss=0.382975 val_pr_auc=0.050521 best_val_pr_auc=0.050521 stale=0/30 dt=1.2s *
+epoch=098 train_loss=0.378787 val_pr_auc=0.050318 best_val_pr_auc=0.050521 stale=1/30 dt=1.2s
+epoch=099 train_loss=0.380306 val_pr_auc=0.051851 best_val_pr_auc=0.051851 stale=0/30 dt=1.1s *
+epoch=100 train_loss=0.374826 val_pr_auc=0.051932 best_val_pr_auc=0.051932 stale=0/30 dt=1.1s *
+epoch=101 train_loss=0.376812 val_pr_auc=0.052267 best_val_pr_auc=0.052267 stale=0/30 dt=1.2s *
+epoch=102 train_loss=0.373942 val_pr_auc=0.053615 best_val_pr_auc=0.053615 stale=0/30 dt=1.1s *
+epoch=103 train_loss=0.371419 val_pr_auc=0.053524 best_val_pr_auc=0.053615 stale=1/30 dt=1.1s
+epoch=104 train_loss=0.367587 val_pr_auc=0.053670 best_val_pr_auc=0.053670 stale=0/30 dt=1.2s *
+epoch=105 train_loss=0.366809 val_pr_auc=0.055113 best_val_pr_auc=0.055113 stale=0/30 dt=1.2s *
+epoch=106 train_loss=0.366887 val_pr_auc=0.054368 best_val_pr_auc=0.055113 stale=1/30 dt=1.4s
+epoch=107 train_loss=0.362968 val_pr_auc=0.054891 best_val_pr_auc=0.055113 stale=2/30 dt=1.4s
+epoch=108 train_loss=0.363142 val_pr_auc=0.056623 best_val_pr_auc=0.056623 stale=0/30 dt=1.5s *
+epoch=109 train_loss=0.358259 val_pr_auc=0.055230 best_val_pr_auc=0.056623 stale=1/30 dt=1.2s
+epoch=110 train_loss=0.358430 val_pr_auc=0.057412 best_val_pr_auc=0.057412 stale=0/30 dt=1.2s *
+epoch=111 train_loss=0.354601 val_pr_auc=0.058398 best_val_pr_auc=0.058398 stale=0/30 dt=1.1s *
+epoch=112 train_loss=0.354890 val_pr_auc=0.057662 best_val_pr_auc=0.058398 stale=1/30 dt=1.1s
+epoch=113 train_loss=0.353333 val_pr_auc=0.059164 best_val_pr_auc=0.059164 stale=0/30 dt=1.1s *
+epoch=114 train_loss=0.349945 val_pr_auc=0.059421 best_val_pr_auc=0.059421 stale=0/30 dt=1.1s *
+epoch=115 train_loss=0.347216 val_pr_auc=0.059589 best_val_pr_auc=0.059589 stale=0/30 dt=1.2s *
+epoch=116 train_loss=0.343462 val_pr_auc=0.060863 best_val_pr_auc=0.060863 stale=0/30 dt=1.2s *
+epoch=117 train_loss=0.345642 val_pr_auc=0.061908 best_val_pr_auc=0.061908 stale=0/30 dt=1.2s *
+epoch=118 train_loss=0.344610 val_pr_auc=0.062142 best_val_pr_auc=0.062142 stale=0/30 dt=1.5s *
+epoch=119 train_loss=0.341800 val_pr_auc=0.062863 best_val_pr_auc=0.062863 stale=0/30 dt=1.5s *
+epoch=120 train_loss=0.341496 val_pr_auc=0.063179 best_val_pr_auc=0.063179 stale=0/30 dt=1.4s *
+epoch=121 train_loss=0.337434 val_pr_auc=0.062025 best_val_pr_auc=0.063179 stale=1/30 dt=1.2s
+epoch=122 train_loss=0.337854 val_pr_auc=0.063839 best_val_pr_auc=0.063839 stale=0/30 dt=1.2s *
+epoch=123 train_loss=0.336107 val_pr_auc=0.063213 best_val_pr_auc=0.063839 stale=1/30 dt=1.1s
+epoch=124 train_loss=0.334215 val_pr_auc=0.063394 best_val_pr_auc=0.063839 stale=2/30 dt=1.2s
+epoch=125 train_loss=0.335063 val_pr_auc=0.065916 best_val_pr_auc=0.065916 stale=0/30 dt=1.1s *
+epoch=126 train_loss=0.332581 val_pr_auc=0.064118 best_val_pr_auc=0.065916 stale=1/30 dt=1.2s
+epoch=127 train_loss=0.330333 val_pr_auc=0.065976 best_val_pr_auc=0.065976 stale=0/30 dt=1.2s *
+epoch=128 train_loss=0.329528 val_pr_auc=0.066946 best_val_pr_auc=0.066946 stale=0/30 dt=1.2s *
+epoch=129 train_loss=0.328838 val_pr_auc=0.064454 best_val_pr_auc=0.066946 stale=1/30 dt=1.4s
+epoch=130 train_loss=0.325819 val_pr_auc=0.067028 best_val_pr_auc=0.067028 stale=0/30 dt=1.4s *
+epoch=131 train_loss=0.323244 val_pr_auc=0.066448 best_val_pr_auc=0.067028 stale=1/30 dt=1.4s
+epoch=132 train_loss=0.323394 val_pr_auc=0.066137 best_val_pr_auc=0.067028 stale=2/30 dt=1.2s
+epoch=133 train_loss=0.320995 val_pr_auc=0.068562 best_val_pr_auc=0.068562 stale=0/30 dt=1.2s *
+epoch=134 train_loss=0.323382 val_pr_auc=0.067419 best_val_pr_auc=0.068562 stale=1/30 dt=1.2s
+epoch=135 train_loss=0.316949 val_pr_auc=0.067545 best_val_pr_auc=0.068562 stale=2/30 dt=1.2s
+epoch=136 train_loss=0.317227 val_pr_auc=0.070222 best_val_pr_auc=0.070222 stale=0/30 dt=1.1s *
+epoch=137 train_loss=0.316792 val_pr_auc=0.067191 best_val_pr_auc=0.070222 stale=1/30 dt=1.2s
+epoch=138 train_loss=0.315453 val_pr_auc=0.070439 best_val_pr_auc=0.070439 stale=0/30 dt=1.2s *
+epoch=139 train_loss=0.314659 val_pr_auc=0.070520 best_val_pr_auc=0.070520 stale=0/30 dt=1.2s *
+epoch=140 train_loss=0.314910 val_pr_auc=0.070264 best_val_pr_auc=0.070520 stale=1/30 dt=1.2s
+epoch=141 train_loss=0.311745 val_pr_auc=0.072476 best_val_pr_auc=0.072476 stale=0/30 dt=1.4s *
+epoch=142 train_loss=0.311322 val_pr_auc=0.071548 best_val_pr_auc=0.072476 stale=1/30 dt=1.4s
+epoch=143 train_loss=0.308005 val_pr_auc=0.071277 best_val_pr_auc=0.072476 stale=2/30 dt=1.4s
+epoch=144 train_loss=0.307317 val_pr_auc=0.072780 best_val_pr_auc=0.072780 stale=0/30 dt=1.2s *
+epoch=145 train_loss=0.308744 val_pr_auc=0.072066 best_val_pr_auc=0.072780 stale=1/30 dt=1.2s
+epoch=146 train_loss=0.305733 val_pr_auc=0.073034 best_val_pr_auc=0.073034 stale=0/30 dt=1.2s *
+epoch=147 train_loss=0.305749 val_pr_auc=0.073970 best_val_pr_auc=0.073970 stale=0/30 dt=1.2s *
+epoch=148 train_loss=0.304334 val_pr_auc=0.073159 best_val_pr_auc=0.073970 stale=1/30 dt=1.2s
+epoch=149 train_loss=0.302136 val_pr_auc=0.074295 best_val_pr_auc=0.074295 stale=0/30 dt=1.2s *
+epoch=150 train_loss=0.301462 val_pr_auc=0.073412 best_val_pr_auc=0.074295 stale=1/30 dt=1.2s
+epoch=151 train_loss=0.300674 val_pr_auc=0.074938 best_val_pr_auc=0.074938 stale=0/30 dt=1.2s *
+epoch=152 train_loss=0.299779 val_pr_auc=0.074516 best_val_pr_auc=0.074938 stale=1/30 dt=1.3s
+epoch=153 train_loss=0.299251 val_pr_auc=0.075013 best_val_pr_auc=0.075013 stale=0/30 dt=1.4s *
+epoch=154 train_loss=0.298183 val_pr_auc=0.075233 best_val_pr_auc=0.075233 stale=0/30 dt=1.4s *
+epoch=155 train_loss=0.297014 val_pr_auc=0.075102 best_val_pr_auc=0.075233 stale=1/30 dt=1.4s
+epoch=156 train_loss=0.293635 val_pr_auc=0.074679 best_val_pr_auc=0.075233 stale=2/30 dt=1.2s
+epoch=157 train_loss=0.297269 val_pr_auc=0.077111 best_val_pr_auc=0.077111 stale=0/30 dt=1.2s *
+epoch=158 train_loss=0.295578 val_pr_auc=0.073963 best_val_pr_auc=0.077111 stale=1/30 dt=1.2s
+epoch=159 train_loss=0.292337 val_pr_auc=0.076757 best_val_pr_auc=0.077111 stale=2/30 dt=1.2s
+epoch=160 train_loss=0.291198 val_pr_auc=0.076419 best_val_pr_auc=0.077111 stale=3/30 dt=1.2s
+epoch=161 train_loss=0.289731 val_pr_auc=0.075458 best_val_pr_auc=0.077111 stale=4/30 dt=1.2s
+epoch=162 train_loss=0.289782 val_pr_auc=0.078729 best_val_pr_auc=0.078729 stale=0/30 dt=1.2s *
+epoch=163 train_loss=0.289903 val_pr_auc=0.075782 best_val_pr_auc=0.078729 stale=1/30 dt=1.2s
+epoch=164 train_loss=0.289007 val_pr_auc=0.078241 best_val_pr_auc=0.078729 stale=2/30 dt=1.4s
+epoch=165 train_loss=0.286648 val_pr_auc=0.077269 best_val_pr_auc=0.078729 stale=3/30 dt=1.4s
+epoch=166 train_loss=0.286853 val_pr_auc=0.077524 best_val_pr_auc=0.078729 stale=4/30 dt=1.4s
+epoch=167 train_loss=0.284700 val_pr_auc=0.078507 best_val_pr_auc=0.078729 stale=5/30 dt=1.2s
+epoch=168 train_loss=0.285506 val_pr_auc=0.078204 best_val_pr_auc=0.078729 stale=6/30 dt=1.2s
+epoch=169 train_loss=0.283922 val_pr_auc=0.077954 best_val_pr_auc=0.078729 stale=7/30 dt=1.2s
+epoch=170 train_loss=0.281792 val_pr_auc=0.077408 best_val_pr_auc=0.078729 stale=8/30 dt=1.2s
+epoch=171 train_loss=0.281975 val_pr_auc=0.078350 best_val_pr_auc=0.078729 stale=9/30 dt=1.2s
+epoch=172 train_loss=0.282208 val_pr_auc=0.078152 best_val_pr_auc=0.078729 stale=10/30 dt=1.2s
+epoch=173 train_loss=0.280984 val_pr_auc=0.079554 best_val_pr_auc=0.079554 stale=0/30 dt=1.2s *
+epoch=174 train_loss=0.281490 val_pr_auc=0.078537 best_val_pr_auc=0.079554 stale=1/30 dt=1.2s
+epoch=175 train_loss=0.278922 val_pr_auc=0.078138 best_val_pr_auc=0.079554 stale=2/30 dt=1.2s
+epoch=176 train_loss=0.277801 val_pr_auc=0.080671 best_val_pr_auc=0.080671 stale=0/30 dt=1.5s *
+epoch=177 train_loss=0.277548 val_pr_auc=0.078079 best_val_pr_auc=0.080671 stale=1/30 dt=1.4s
+epoch=178 train_loss=0.276922 val_pr_auc=0.081729 best_val_pr_auc=0.081729 stale=0/30 dt=1.4s *
+epoch=179 train_loss=0.276477 val_pr_auc=0.077975 best_val_pr_auc=0.081729 stale=1/30 dt=1.2s
+epoch=180 train_loss=0.274661 val_pr_auc=0.081214 best_val_pr_auc=0.081729 stale=2/30 dt=1.2s
+epoch=181 train_loss=0.275970 val_pr_auc=0.079994 best_val_pr_auc=0.081729 stale=3/30 dt=1.2s
+epoch=182 train_loss=0.272338 val_pr_auc=0.079742 best_val_pr_auc=0.081729 stale=4/30 dt=1.2s
+epoch=183 train_loss=0.272611 val_pr_auc=0.082223 best_val_pr_auc=0.082223 stale=0/30 dt=1.2s *
+epoch=184 train_loss=0.273202 val_pr_auc=0.079163 best_val_pr_auc=0.082223 stale=1/30 dt=1.2s
+epoch=185 train_loss=0.273035 val_pr_auc=0.081875 best_val_pr_auc=0.082223 stale=2/30 dt=1.2s
+epoch=186 train_loss=0.271610 val_pr_auc=0.080031 best_val_pr_auc=0.082223 stale=3/30 dt=1.2s
+epoch=187 train_loss=0.270253 val_pr_auc=0.080806 best_val_pr_auc=0.082223 stale=4/30 dt=1.4s
+epoch=188 train_loss=0.270480 val_pr_auc=0.081443 best_val_pr_auc=0.082223 stale=5/30 dt=1.4s
+epoch=189 train_loss=0.269660 val_pr_auc=0.080076 best_val_pr_auc=0.082223 stale=6/30 dt=1.4s
+epoch=190 train_loss=0.268581 val_pr_auc=0.081464 best_val_pr_auc=0.082223 stale=7/30 dt=1.2s
+epoch=191 train_loss=0.267289 val_pr_auc=0.078865 best_val_pr_auc=0.082223 stale=8/30 dt=1.2s
+epoch=192 train_loss=0.267711 val_pr_auc=0.081954 best_val_pr_auc=0.082223 stale=9/30 dt=1.2s
+epoch=193 train_loss=0.266918 val_pr_auc=0.079838 best_val_pr_auc=0.082223 stale=10/30 dt=1.2s
+epoch=194 train_loss=0.264658 val_pr_auc=0.081591 best_val_pr_auc=0.082223 stale=11/30 dt=1.2s
+epoch=195 train_loss=0.265099 val_pr_auc=0.080897 best_val_pr_auc=0.082223 stale=12/30 dt=1.2s
+epoch=196 train_loss=0.263541 val_pr_auc=0.080997 best_val_pr_auc=0.082223 stale=13/30 dt=1.2s
+epoch=197 train_loss=0.264128 val_pr_auc=0.083575 best_val_pr_auc=0.083575 stale=0/30 dt=1.2s *
+epoch=198 train_loss=0.263532 val_pr_auc=0.079580 best_val_pr_auc=0.083575 stale=1/30 dt=1.3s
+epoch=199 train_loss=0.262317 val_pr_auc=0.084651 best_val_pr_auc=0.084651 stale=0/30 dt=1.5s *
+epoch=200 train_loss=0.264085 val_pr_auc=0.079492 best_val_pr_auc=0.084651 stale=1/30 dt=1.5s
+epoch=201 train_loss=0.265119 val_pr_auc=0.086933 best_val_pr_auc=0.086933 stale=0/30 dt=1.4s *
+epoch=202 train_loss=0.262843 val_pr_auc=0.081725 best_val_pr_auc=0.086933 stale=1/30 dt=1.2s
+epoch=203 train_loss=0.261015 val_pr_auc=0.084444 best_val_pr_auc=0.086933 stale=2/30 dt=1.2s
+epoch=204 train_loss=0.259932 val_pr_auc=0.083467 best_val_pr_auc=0.086933 stale=3/30 dt=1.2s
+epoch=205 train_loss=0.260026 val_pr_auc=0.081623 best_val_pr_auc=0.086933 stale=4/30 dt=1.2s
+epoch=206 train_loss=0.259053 val_pr_auc=0.085709 best_val_pr_auc=0.086933 stale=5/30 dt=1.2s
+epoch=207 train_loss=0.258238 val_pr_auc=0.081974 best_val_pr_auc=0.086933 stale=6/30 dt=1.2s
+epoch=208 train_loss=0.257775 val_pr_auc=0.083120 best_val_pr_auc=0.086933 stale=7/30 dt=1.2s
+epoch=209 train_loss=0.256226 val_pr_auc=0.081919 best_val_pr_auc=0.086933 stale=8/30 dt=1.2s
+epoch=210 train_loss=0.255624 val_pr_auc=0.082044 best_val_pr_auc=0.086933 stale=9/30 dt=1.4s
+epoch=211 train_loss=0.256855 val_pr_auc=0.085084 best_val_pr_auc=0.086933 stale=10/30 dt=1.4s
+epoch=212 train_loss=0.256436 val_pr_auc=0.080710 best_val_pr_auc=0.086933 stale=11/30 dt=1.4s
+epoch=213 train_loss=0.254220 val_pr_auc=0.084307 best_val_pr_auc=0.086933 stale=12/30 dt=1.2s
+epoch=214 train_loss=0.255268 val_pr_auc=0.082295 best_val_pr_auc=0.086933 stale=13/30 dt=1.2s
+epoch=215 train_loss=0.253250 val_pr_auc=0.085225 best_val_pr_auc=0.086933 stale=14/30 dt=1.2s
+epoch=216 train_loss=0.251677 val_pr_auc=0.084851 best_val_pr_auc=0.086933 stale=15/30 dt=1.2s
+epoch=217 train_loss=0.253591 val_pr_auc=0.084491 best_val_pr_auc=0.086933 stale=16/30 dt=1.2s
+epoch=218 train_loss=0.250957 val_pr_auc=0.081578 best_val_pr_auc=0.086933 stale=17/30 dt=1.2s
+epoch=219 train_loss=0.252103 val_pr_auc=0.085410 best_val_pr_auc=0.086933 stale=18/30 dt=1.2s
+epoch=220 train_loss=0.251908 val_pr_auc=0.083284 best_val_pr_auc=0.086933 stale=19/30 dt=1.2s
+epoch=221 train_loss=0.250608 val_pr_auc=0.084293 best_val_pr_auc=0.086933 stale=20/30 dt=1.3s
+epoch=222 train_loss=0.251358 val_pr_auc=0.083036 best_val_pr_auc=0.086933 stale=21/30 dt=1.4s
+epoch=223 train_loss=0.249208 val_pr_auc=0.082053 best_val_pr_auc=0.086933 stale=22/30 dt=1.4s
+epoch=224 train_loss=0.248879 val_pr_auc=0.085517 best_val_pr_auc=0.086933 stale=23/30 dt=1.4s
+epoch=225 train_loss=0.249314 val_pr_auc=0.082014 best_val_pr_auc=0.086933 stale=24/30 dt=1.2s
+epoch=226 train_loss=0.249026 val_pr_auc=0.084676 best_val_pr_auc=0.086933 stale=25/30 dt=1.2s
+epoch=227 train_loss=0.247386 val_pr_auc=0.082620 best_val_pr_auc=0.086933 stale=26/30 dt=1.2s
+epoch=228 train_loss=0.247607 val_pr_auc=0.084843 best_val_pr_auc=0.086933 stale=27/30 dt=1.2s
+epoch=229 train_loss=0.245424 val_pr_auc=0.084140 best_val_pr_auc=0.086933 stale=28/30 dt=1.2s
+epoch=230 train_loss=0.245516 val_pr_auc=0.083609 best_val_pr_auc=0.086933 stale=29/30 dt=1.2s
+epoch=231 train_loss=0.245449 val_pr_auc=0.083573 best_val_pr_auc=0.086933 stale=30/30 dt=1.2s
+early_stopping epoch=231
+done validation_pr_auc=0.08693341 test_pr_auc=0.05960097 test_precision_at_budget=0.160450 test_recall_at_budget=0.150807

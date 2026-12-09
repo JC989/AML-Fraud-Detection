@@ -1,11 +1,11 @@
 {
   "dataset": "HI-Small",
-  "git_commit": "25daf8c73a039dd5aa97a73effd1001341218641",
+  "git_commit": "17581564f7efdf0cd82263e810e9eb620a5855a6",
   "model_family": "graphsage",
   "seed": 4,
   "device": "cuda",
-  "started_at": "2026-12-04T16:08:30.308476+00:00",
-  "ended_at": "2026-12-04T16:11:49.815720+00:00",
+  "started_at": "2026-12-04T22:24:32.483456+00:00",
+  "ended_at": "2026-12-04T22:30:46.419257+00:00",
   "library_versions": {
     "python": "3.13.16",
     "torch": "2.14.1+cu130",
