@@ -18,7 +18,7 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/static"))
     # Run once for each contract seed: --seed 0, ..., --seed 4.
     parser.add_argument("--seed", type=int, default=0, choices=[0, 1, 2, 3, 4])
-    parser.add_argument("--epochs", type=int, default=50); parser.add_argument("--patience", type=int, default=8)
+    parser.add_argument("--epochs", type=int, default=500); parser.add_argument("--patience", type=int, default=30)
     # `--heads` is ignored by GraphSAGE but kept for a matching CLI/config
     # shape with GAT, which simplifies experiment automation.
     parser.add_argument("--hidden", type=int, default=64); parser.add_argument("--heads", type=int, default=4)

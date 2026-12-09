@@ -5,6 +5,7 @@ numpy
 scikit-learn
 torch
 pytest
+<<<<<<< HEAD
 fastapi
 uvicorn
 xgboost>=2.1

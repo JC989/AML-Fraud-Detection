@@ -1,6 +1,6 @@
 {
-  "threshold": 0.9572964906692505,
+  "threshold": 0.9704406261444092,
   "method": "validation-alert-budget",
   "alert_rate": 0.001,
-  "validation_f1_optimal_threshold": 0.9620549082756042
+  "validation_f1_optimal_threshold": 0.9751701951026917
 }

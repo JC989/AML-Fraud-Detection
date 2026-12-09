@@ -1,11 +1,11 @@
 {
   "dataset": "HI-Small",
-  "git_commit": "25daf8c73a039dd5aa97a73effd1001341218641",
+  "git_commit": "17581564f7efdf0cd82263e810e9eb620a5855a6",
   "model_family": "gat",
   "seed": 0,
   "device": "cuda",
-  "started_at": "2026-12-04T16:11:57.783964+00:00",
-  "ended_at": "2026-12-04T16:18:05.206135+00:00",
+  "started_at": "2026-12-04T22:30:56.918331+00:00",
+  "ended_at": "2026-12-04T22:40:16.677469+00:00",
   "library_versions": {
     "python": "3.13.16",
     "torch": "2.14.1+cu130",

@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from static_train import train_one
 
@@ -15,7 +16,7 @@ def main() -> None:
     parser.add_argument("--dataset", default="HI-Small")
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/static"))
     parser.add_argument("--seed", type=int, default=0, choices=[0, 1, 2, 3, 4])
-    parser.add_argument("--epochs", type=int, default=50); parser.add_argument("--patience", type=int, default=8)
+    parser.add_argument("--epochs", type=int, default=500); parser.add_argument("--patience", type=int, default=30)
     # Hidden size must be divisible by the number of attention heads because
     # each head receives `hidden // heads` output channels.
     parser.add_argument("--hidden", type=int, default=64); parser.add_argument("--heads", type=int, default=4)

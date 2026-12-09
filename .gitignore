@@ -1,7 +1,9 @@
 .venv/
 __pycache__/
 *.py[cod]
+.DS_Store
 kaggle.json
 data/
 *.pt
 runs/
+!artifacts/**/checkpoint.pt

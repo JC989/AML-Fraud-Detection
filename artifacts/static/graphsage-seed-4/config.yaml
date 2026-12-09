@@ -2,7 +2,7 @@ alert_rate: 0.001
 data_dir: /content/drive/MyDrive/AML-Fraud-Detection/data/static-pipeline
 dataset: HI-Small
 device: cuda
-epochs: 150
+epochs: 500
 feature_settings:
   day_seconds: 86400
   edge_categorical_cols:
@@ -63,7 +63,7 @@ hidden: 64
 lr: 0.001
 model_family: graphsage
 output_dir: /content/drive/MyDrive/AML-Fraud-Detection/artifacts/static
-patience: 15
+patience: 30
 preprocessing_dir: /content/drive/MyDrive/AML-Fraud-Detection/data/parquet
 seed: 4
 seeds:
