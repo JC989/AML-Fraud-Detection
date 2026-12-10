@@ -25,6 +25,24 @@ python -m pip install -r requirements.txt
 The pipeline uses the Kaggle IBM AML dataset and downloads
 `HI-Small_Trans.csv` through KaggleHub when it is not already in `data/`.
 
+## Get the data
+
+Trained packages are compared on one shared `edges.parquet` (SHA-256
+`e87266dda9437aeede4d931a8af8348dd3110f243b32772027775a7076920483`). Download
+it, the other pipeline outputs, and the saved model scores from the `data-v1`
+release instead of rebuilding them:
+
+```bash
+gh release download data-v1 -D data/parquet -p '*.parquet' -p '*.pt'
+gh release download data-v1 -p scores.zip && unzip scores.zip && rm scores.zip
+shasum -a 256 data/parquet/edges.parquet
+```
+
+`scores.zip` extracts `scores_val.parquet` and `scores_test.parquet` into each
+GBT, GraphSAGE, and GAT package folder. Rebuilding with the pipeline below
+assigns different `edge_id` values to transactions that share a timestamp,
+sender, and receiver, so saved scores no longer join to the rebuilt file.
+
 ## Run the pipeline
 
 ```bash
@@ -80,7 +98,11 @@ Package roots can be overridden with `STATIC_GNN_PACKAGES_DIR`,
 and `AML_GRAPH_DATA_PATH`) to override data locations. `AML_MODEL_DEVICE`
 accepts `cpu`, `cuda`, or a CUDA device name. TemporalGINE uses the trained
 checkpoint with the same causal history and graph features as the static
-models. GAT inference on large histories requires CUDA.
+models. GAT inference on large histories requires CUDA. `AML_CORS_ORIGINS`
+lists the browser origins allowed to call the API, comma-separated (default
+`http://localhost:5500,http://127.0.0.1:5500`). On macOS, set
+`OMP_NUM_THREADS=1` when serving GBT and a GNN in the same process; PyTorch and
+XGBoost load separate OpenMP runtimes, which otherwise crash.
 
 
 ## Frontend shell

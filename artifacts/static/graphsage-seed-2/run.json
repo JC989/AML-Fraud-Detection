@@ -21,5 +21,6 @@
   "causal_rule": "causal-day-v1",
   "train_full_graph_limitation": true,
   "deterministic_algorithms_requested": true,
-  "nondeterministic_ops": []
+  "nondeterministic_ops": [],
+  "scores_edges_sha256": "e87266dda9437aeede4d931a8af8348dd3110f243b32772027775a7076920483"
 }

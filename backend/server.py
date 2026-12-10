@@ -22,6 +22,7 @@ import xgboost as xgb
 import torch
 import yaml
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, field_validator
 from torch import Tensor
 
@@ -103,6 +104,15 @@ app = FastAPI(
     title="AML Transaction Review API",
     description="Causal static-GNN scoring and transaction review endpoints.",
     version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=os.environ.get(
+        "AML_CORS_ORIGINS", "http://localhost:5500,http://127.0.0.1:5500"
+    ).split(","),
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
 )
 
 _graph_lock = threading.Lock()

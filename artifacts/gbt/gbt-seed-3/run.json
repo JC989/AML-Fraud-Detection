@@ -26,5 +26,6 @@
   "deterministic_algorithms_requested": true,
   "nondeterministic_ops": [
     "cuda hist atomic adds may vary slightly across runs"
-  ]
+  ],
+  "scores_edges_sha256": "e87266dda9437aeede4d931a8af8348dd3110f243b32772027775a7076920483"
 }
