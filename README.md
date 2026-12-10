@@ -1,9 +1,9 @@
 # AML Fraud Detection
 
 Current work includes a verified AML transaction-graph preprocessing
-pipeline, a FastAPI static-GNN scoring backend, and a Streamlit review
-dashboard. Trained packages are available for GraphSAGE, GAT, XGBoost GBT, and
-TemporalGINE, with five seeds for each family.
+pipeline, a FastAPI scoring backend, and a plain HTML, CSS, and JavaScript
+transaction-review frontend. Trained packages are available for GraphSAGE,
+GAT, XGBoost GBT, and TemporalGINE, with five seeds for each family.
 
 ## Setup
 
@@ -105,23 +105,23 @@ lists the browser origins allowed to call the API, comma-separated (default
 XGBoost load separate OpenMP runtimes, which otherwise crash.
 
 
-## Frontend shell
+## Frontend
 
-Install dependencies from `requirements.txt`, then start the dashboard:
+Start the static review frontend from the repository root:
 
-```powershell
-streamlit run frontend\streamlit_app.py
+```bash
+python -m http.server 5500 --directory frontend
 ```
 
-Set `AML_API_URL` to the FastAPI base URL when it is not
-`http://localhost:8000`. The UI stays empty until the backend is available; it
-does not read model artifacts directly or fabricate sample alerts.
-
-The sidebar lets reviewers choose a trained package. **Compare models** shows
-scores for matching test transactions across selected packages; **Model
-results** displays the saved per-seed evaluation summaries. The current
-TemporalGINE packages contain validation metrics only, so their test metrics
-are shown as not evaluated.
+Then visit `http://localhost:5500`. Set the API endpoint in the sidebar
+(defaults to `http://localhost:8000`); the endpoint is saved in browser storage.
+Alternatively, open the page with `?api=http%3A%2F%2Flocalhost%3A8000`.
+Because the frontend and API are separate origins, the API allows
+cross-origin requests from the origins listed in `AML_CORS_ORIGINS`. The UI does not read
+model artifacts directly or fabricate sample alerts. It includes the ranked
+alert queue and its filters, score distribution and sent-vs-received charts,
+transaction context, causal party-activity charts, a directed counterparty
+network, case-action form, and an unscored-transaction list.
 
 The frontend expects these backend routes:
 
@@ -132,15 +132,18 @@ The frontend expects these backend routes:
   item should include `edge_id`, `score`, amount/currency fields,
   `payment_format`, `sender`, and `receiver`.
 - `GET /transactions/{edge_id}?day=...` — return transaction details plus
-  `signals` (for example, cross-currency or cross-bank) and sender/receiver
-  node IDs. Signals describe attributes, not model explanations.
+  `amount_paid`, `amount_received`, `payment_currency`, `receiving_currency`,
+  `payment_format`, `sender`, `receiver`, `signals` (for example,
+  cross-currency or cross-bank), and sender/receiver node IDs. Signals describe
+  attributes, not model explanations.
 - `GET /accounts/{node_id}/activity?before_day=...` — return `daily_activity`
   with `day`, `sent_amount`, and `received_amount` fields per day,
   `counterparties`, `burst_days`, `pass_through_count`, and
   `pass_through_events`; the backend must use only transactions from days
   before the scored day.
 - `GET /transactions/{edge_id}/network?day=...` — return directed `edges`
-  with counterparties and each edge's flagged status.
+  with `sender_node_id`, `receiver_node_id`, `edge_id`, `score`, and `flagged`
+  fields so the UI can draw counterparties and highlight flagged links.
 - `POST /transactions/{edge_id}/case-actions` — accept `decision`, `reviewer`,
   and `notes`; persist the reviewer and decision timestamp server-side.
 - `GET /unscored?day=...` — return transactions rejected for unseen currency

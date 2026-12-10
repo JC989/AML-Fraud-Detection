@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#071321">
+    <meta name="description" content="AML transaction monitoring and review workspace">
+    <title>Signal — AML Command Center</title>
+    <link rel="stylesheet" href="./app.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Signal home" data-page="alerts">
+          <span class="brand-icon" aria-hidden="true">S</span>
+          <span><strong>Signal</strong><small>AML command center</small></span>
+        </a>
+
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="primary-nav" aria-label="Main navigation">
+          <button class="nav-item active" type="button" data-page="alerts">
+            <span class="nav-icon" aria-hidden="true">◫</span> Overview
+          </button>
+          <button class="nav-item" type="button" data-page="unscored">
+            <span class="nav-icon" aria-hidden="true">◷</span> Unscored
+            <span class="nav-count" id="unscored-count">—</span>
+          </button>
+        </nav>
+        <button id="mobile-filter-toggle" class="mobile-filter-toggle" type="button" aria-expanded="false">Queue filters &amp; API <span aria-hidden="true">⌄</span></button>
+
+        <div class="nav-label filters-label">QUEUE FILTERS</div>
+        <form id="filters-form" class="filter-form">
+          <label for="filter-day">Scored day</label>
+          <input id="filter-day" name="day" type="number" min="0" step="1" placeholder="Latest day">
+          <div class="filter-pair">
+            <div>
+              <label for="filter-score-min">Score from</label>
+              <input id="filter-score-min" name="score_min" type="number" min="0" max="1" step="0.01" value="0">
+            </div>
+            <div>
+              <label for="filter-score-max">to</label>
+              <input id="filter-score-max" name="score_max" type="number" min="0" max="1" step="0.01" value="1">
+            </div>
+          </div>
+          <label for="filter-amount-min">Minimum amount</label>
+          <input id="filter-amount-min" name="amount_min" type="number" min="0" step="any" value="0">
+          <label for="filter-amount-max">Maximum amount <span class="label-hint">0 = no limit</span></label>
+          <input id="filter-amount-max" name="amount_max" type="number" min="0" step="any" value="0">
+          <label for="filter-format">Payment format</label>
+          <input id="filter-format" name="payment_format" type="text" placeholder="Any format">
+          <label for="filter-currency">Currency</label>
+          <input id="filter-currency" name="currency" type="text" placeholder="Any currency">
+          <label for="filter-bank">Bank</label>
+          <input id="filter-bank" name="bank" type="text" placeholder="Any bank">
+          <button class="button button-primary filter-submit" type="submit">Apply filters <span aria-hidden="true">→</span></button>
+        </form>
+
+        <div class="sidebar-bottom">
+          <div class="api-setting">
+            <label for="api-url">API endpoint</label>
+            <div class="api-setting-row">
+              <input id="api-url" type="url" spellcheck="false" aria-label="API endpoint">
+              <button type="button" id="save-api" class="icon-button" aria-label="Save API endpoint">↵</button>
+            </div>
+          </div>
+          <div class="sidebar-foot"><span class="status-dot" id="connection-dot"></span><span id="connection-label">Connecting to API</span></div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>Workspace</span><span class="crumb-separator">/</span><strong id="crumb-current">Overview</strong></div>
+          <div class="topbar-meta">
+            <span class="live-indicator"><i></i> REVIEW WORKSPACE</span>
+            <span class="topbar-divider"></span>
+            <span class="topbar-caption">Temporal GNN</span>
+          </div>
+        </header>
+        <div id="app-content" aria-live="polite">
+          <div class="loading-state"><span class="spinner"></span><span>Connecting to scoring service…</span></div>
+        </div>
+        <footer class="page-footer">Signal AML Review <span>·</span> Model scores are ranking aids, not probabilities or verdicts.</footer>
+      </main>
+    </div>
+  </body>
+</html>
