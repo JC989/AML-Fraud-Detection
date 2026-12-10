@@ -1,17 +1,29 @@
 "use strict";
 
 const DEFAULT_API_URL = "http://localhost:8000";
+const DEFAULT_DAY = 9;
+const MODEL_NAMES = { gbt: "GBT", graphsage: "GraphSAGE", gat: "GAT", "temporal-gine": "TemporalGINE" };
+const startDay = () => {
+  const requested = new URLSearchParams(location.search).get("day");
+  return requested !== null && /^\d+$/.test(requested) ? Number(requested) : DEFAULT_DAY;
+};
+const modelLabel = (modelId) => {
+  const match = /^(.+)-seed-(\d+)$/.exec(String(modelId ?? ""));
+  if (!match) return modelId ? String(modelId) : "Model";
+  return `${MODEL_NAMES[match[1]] ?? match[1]} · seed ${match[2]}`;
+};
 const state = {
   apiUrl: new URLSearchParams(location.search).get("api") || localStorage.getItem("amlApiUrl") || DEFAULT_API_URL,
   page: "alerts",
   alerts: [],
   scoredDay: "latest",
+  model: null,
   selectedId: null,
   transaction: null,
   detailTab: "context",
   activity: {},
   network: null,
-  filters: {},
+  filters: { day: startDay() },
   busy: false,
 };
 
@@ -134,6 +146,8 @@ async function loadAlerts(params = state.filters) {
     const response = await request("/alerts", { params });
     state.alerts = readItems(response);
     state.scoredDay = response.day ?? "latest";
+    state.model = response.model ?? null;
+    byId("model-caption").textContent = modelLabel(state.model);
     state.selectedId = state.alerts.length ? state.alerts[0].edge_id ?? null : null;
     state.transaction = null;
     state.activity = {};
@@ -235,7 +249,7 @@ function renderAlerts() {
   const top = scores.length ? Math.max(...scores).toFixed(3) : "—";
   const first = state.alerts[0];
   content.innerHTML = `<div class="page-wrap">
-    <div class="page-heading"><div><div class="eyebrow">Daily review · GNN</div><h1>AML Command Center</h1>
+    <div class="page-heading"><div><div class="eyebrow">Daily review · ${escapeHTML(modelLabel(state.model))}</div><h1>AML Command Center</h1>
       <p class="page-subtitle">Monitor and investigate suspicious transaction activity.</p></div>
       <div class="day-chip">Scored day <strong>${escapeHTML(state.scoredDay)}</strong></div></div>
     <div class="ranking-note"><span class="note-icon">ⓘ</span><span><strong>Ranking aid, not a verdict.</strong> Scores rank transactions for review. They are not probabilities and do not explain why a transaction was flagged.</span></div>
@@ -446,7 +460,7 @@ function renderNetworkError(error) {
   if (panel) panel.innerHTML = `<div class="state-card error-state"><h2>Could not load network</h2><p>${escapeHTML(error.message)}</p><button class="button" type="button" data-action="retry-network" style="margin-top:12px;padding:8px 10px;font-size:10px">Try again</button></div>`;
 }
 
-async function loadUnscored(dayText = "") {
+async function loadUnscored(dayText = state.scoredDay === "latest" ? "" : String(state.scoredDay)) {
   state.page = "unscored";
   document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.page === "unscored"));
   byId("crumb-current").textContent = "Unscored";
@@ -582,4 +596,5 @@ byId("mobile-filter-toggle").addEventListener("click", (event) => {
 });
 
 byId("api-url").value = state.apiUrl;
+byId("filter-day").value = state.filters.day;
 loadAlerts();
