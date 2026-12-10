@@ -2,7 +2,8 @@
 
 Current work includes a verified, three-stage AML transaction-graph
 preprocessing pipeline, a TemporalGINE model and training workflow, and a
-Streamlit dashboard shell. The FastAPI backend is not included yet.
+plain HTML, CSS, and JavaScript transaction-review frontend. The FastAPI
+backend is not included yet.
 
 ## Setup
 
@@ -52,21 +53,22 @@ tensor contract.
 
 ## Frontend
 
-Install dependencies from `requirements.txt`, then start the Streamlit review
-frontend:
+Start the static review frontend from the repository root:
 
 ```powershell
-streamlit run frontend\streamlit_app.py
+python -m http.server 8080 --directory frontend
 ```
 
-Set `AML_API_URL` to the FastAPI base URL when it is not
-`http://localhost:8000`. This repository provides the frontend only; the
-backend must serve the routes below. The UI does not read model artifacts
-directly or fabricate sample alerts. It includes a ranked alert queue, score
-distribution and sent-vs-received charts, transaction context, causal
-party-activity charts, a directed counterparty network, case-action form, and
-an unscored-transaction list. Its dark navy theme is configured in
-`.streamlit/config.toml`.
+Then visit `http://localhost:8080`. Set the API endpoint in the sidebar
+(defaults to `http://localhost:8000`); the endpoint is saved in browser storage.
+Alternatively, open the page with `?api=http%3A%2F%2Flocalhost%3A8000`.
+Because the frontend and API are separate origins, the API must allow
+cross-origin requests from the frontend origin. This repository provides the
+frontend only; the backend must serve the routes below. The UI does not read
+model artifacts directly or fabricate sample alerts. It includes the ranked
+alert queue and its filters, score distribution and sent-vs-received charts,
+transaction context, causal party-activity charts, a directed counterparty
+network, case-action form, and an unscored-transaction list.
 
 The frontend expects these backend routes:
 
