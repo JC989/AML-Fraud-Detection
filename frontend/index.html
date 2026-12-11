@@ -5,16 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#071321">
     <meta name="description" content="AML transaction monitoring and review workspace">
-    <title>Signal — AML Command Center</title>
+    <title>Veritas — AML</title>
     <link rel="stylesheet" href="./app.css">
+    <script src="./vendor/cytoscape.min.js" defer></script>
+    <script src="./network-view.js" defer></script>
+    <script src="./results-view.js" defer></script>
     <script src="./app.js" defer></script>
   </head>
   <body>
     <div class="app-shell">
       <aside class="sidebar">
-        <a class="brand" href="#" aria-label="Signal home" data-page="alerts">
+        <a class="brand" href="#" aria-label="Veritas-AML home" data-page="alerts">
           <span class="brand-icon" aria-hidden="true">S</span>
-          <span><strong>Signal</strong><small>AML command center</small></span>
+          <span><strong>Veritas-AML</strong><small>AML Fraud Detection Engine</small></span>
         </a>
 
         <div class="nav-label">WORKSPACE</div>
@@ -25,6 +28,12 @@
           <button class="nav-item" type="button" data-page="unscored">
             <span class="nav-icon" aria-hidden="true">◷</span> Unscored
             <span class="nav-count" id="unscored-count">—</span>
+          </button>
+          <button class="nav-item" type="button" data-page="results">
+            <span class="nav-icon" aria-hidden="true">▤</span> Model results
+          </button>
+          <button class="nav-item" type="button" data-page="compare">
+            <span class="nav-icon" aria-hidden="true">⇄</span> Compare models
           </button>
         </nav>
         <button id="mobile-filter-toggle" class="mobile-filter-toggle" type="button" aria-expanded="false">Queue filters &amp; API <span aria-hidden="true">⌄</span></button>
@@ -80,7 +89,7 @@
         <div id="app-content" aria-live="polite">
           <div class="loading-state"><span class="spinner"></span><span>Connecting to scoring service…</span></div>
         </div>
-        <footer class="page-footer">Signal AML Review <span>·</span> Model scores are ranking aids, not probabilities or verdicts.</footer>
+        <footer class="page-footer">Veritas-AML Review <span>·</span> Model scores are ranking aids, not probabilities or verdicts.</footer>
       </main>
     </div>
   </body>

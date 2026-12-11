@@ -93,6 +93,8 @@ DEFAULT_MODEL = os.getenv(
     "AML_DEFAULT_MODEL", os.getenv("STATIC_GNN_MODEL", "graphsage")
 ).lower()
 DEFAULT_SEED = int(os.getenv("AML_DEFAULT_SEED", os.getenv("STATIC_GNN_SEED", "0")))
+RELATED_LEAD_MODEL = os.getenv("AML_RELATED_LEAD_MODEL", "gat-seed-0")
+COMPARE_DIR = Path(os.getenv("AML_COMPARE_DIR", str(ARTIFACT_ROOT / "compare")))
 MODEL_DEVICE = os.getenv(
     "AML_MODEL_DEVICE", "cuda" if torch.cuda.is_available() else "cpu"
 )
@@ -1305,6 +1307,45 @@ def model_results() -> dict[str, Any]:
     }
 
 
+def _comparison_summary(report: dict[str, Any]) -> dict[str, Any]:
+    """Mean results of one GBT-versus-candidate report, plus per-seed case-expansion wins."""
+    per_seed = report.get("per_seed") or {}
+    seeds = per_seed.values() if isinstance(per_seed, dict) else per_seed
+    expansion = [seed["case_expansion"] for seed in seeds if "case_expansion" in seed]
+    reference_pr_auc = [
+        seed["headline"]["a"]["pr_auc"]
+        for seed in seeds
+        if "pr_auc" in seed.get("headline", {}).get("a", {})
+    ]
+    return {
+        "models": report["models"],
+        "decision": report["decision"],
+        "mean": report["mean"],
+        "seeds": len(expansion),
+        "reference_test_pr_auc_by_seed": reference_pr_auc,
+        "case_expansion_seed_wins": sum(
+            item["b_linked"]["precision"] > item["a_ranked_linked"]["precision"]
+            for item in expansion
+        ),
+    }
+
+
+@app.get("/model-comparison")
+def model_comparison() -> dict[str, Any]:
+    """Saved test comparisons of GBT against each GNN on the shared edges build."""
+    paths = sorted(COMPARE_DIR.glob("gbt_vs_*.json"))
+    if not paths:
+        raise HTTPException(
+            status_code=503,
+            detail=f"No model comparison reports were found in {COMPARE_DIR}.",
+        )
+    return {
+        "dataset": "HI-Small",
+        "split": "test",
+        "comparisons": [_comparison_summary(_read_json(path)) for path in paths],
+    }
+
+
 @app.get("/score")
 def score(
     day: int | None = None,
@@ -1526,6 +1567,144 @@ def transaction_network(
             )
             for row in details
         ],
+    }
+
+
+def _related_edges(
+    day_edges: pd.DataFrame,
+    center_id: int,
+    lead_scores: pd.Series,
+    hops: int,
+    limit: int,
+) -> tuple[pd.DataFrame, int]:
+    """Same-day transactions linked to the center through shared accounts.
+
+    Hop 1 shares an account with the center transaction; hop 2 shares an account with
+    a hop-1 transaction. Lower hops come first, then higher lead-model scores. Returns
+    the kept rows (edge_id, hop, lead_score) and the number of candidates before the cap.
+    """
+    center = day_edges.loc[day_edges["edge_id"] == center_id]
+    if center.empty:
+        raise ValueError(f"Transaction {center_id} is not among the day's transactions")
+    accounts = set(center["src_node_id"]) | set(center["dst_node_id"])
+    seen = {center_id}
+    parts = []
+    for hop in range(1, hops + 1):
+        touches = day_edges["src_node_id"].isin(accounts) | day_edges["dst_node_id"].isin(accounts)
+        found = day_edges.loc[touches & ~day_edges["edge_id"].isin(seen), ["edge_id", "src_node_id", "dst_node_id"]]
+        if found.empty:
+            break
+        parts.append(found.assign(hop=hop))
+        seen.update(found["edge_id"].tolist())
+        accounts = set(found["src_node_id"]) | set(found["dst_node_id"])
+    if not parts:
+        return pd.DataFrame({"edge_id": [], "hop": [], "lead_score": []}), 0
+    related = pd.concat(parts, ignore_index=True)
+    related["lead_score"] = related["edge_id"].map(lead_scores)
+    related = related.sort_values(
+        ["hop", "lead_score", "edge_id"], ascending=[True, False, True], na_position="last"
+    )
+    return related.head(limit)[["edge_id", "hop", "lead_score"]], len(related)
+
+
+LEAD_MODEL_FAMILIES = ("gat", "graphsage", "temporal-gine")
+
+
+def _resolve_lead_model(lead_model: str | None) -> str:
+    """Package ID of the GNN that ranks related transactions; GBT is the alert model."""
+    requested = (lead_model or RELATED_LEAD_MODEL).strip().lower()
+    family = re.sub(r"-seed-\d+$", "", requested)
+    if family not in LEAD_MODEL_FAMILIES:
+        raise HTTPException(
+            status_code=400,
+            detail="lead_model must be gat, graphsage or temporal-gine, optionally with -seed-N.",
+        )
+    return _resolve_model_id(requested, None)
+
+
+@app.get("/transactions/{edge_id}/related")
+def related_transactions(
+    edge_id: int,
+    day: int | str | None = None,
+    hops: int = Query(default=2, ge=1, le=2),
+    limit: int = Query(default=60, ge=1, le=200),
+    lead_model: str | None = None,
+    model: str | None = None,
+    seed: int | None = Query(default=None, ge=0),
+) -> dict[str, Any]:
+    """Transactions linked to an alert, ranked by the lead model's saved test scores."""
+    selected_rows = _transaction_rows([edge_id])
+    if not selected_rows:
+        raise HTTPException(status_code=404, detail=f"Transaction {edge_id} was not found.")
+    model_id, scored_day, adapter, _ = _score_day(day, model, seed)
+    if int(selected_rows[0]["Timestamp"]) // DAY_SECONDS != scored_day:
+        raise HTTPException(status_code=404, detail="Transaction is not in the requested scored day.")
+
+    lead_model_id = _resolve_lead_model(lead_model)
+    lead_dir = _package_path(lead_model_id)
+    lead_scores_path = lead_dir / "scores_test.parquet"
+    if not lead_scores_path.is_file():
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                f"Saved test scores for {lead_model_id} are missing. Download scores.zip "
+                "from the data-v1 release (README, Get the data)."
+            ),
+        )
+    lead_threshold = float(_read_json(lead_dir / "threshold.json")["threshold"])
+
+    day_edges = _query_frame(
+        "SELECT edge_id, src_node_id, dst_node_id FROM read_parquet(?) "
+        "WHERE split = 'test' AND Timestamp // ? = ?",
+        [str(EDGES_PATH), DAY_SECONDS, scored_day],
+    )
+    lead_frame = _query_frame(
+        "SELECT edge_id, score FROM read_parquet(?) WHERE day = ?",
+        [str(lead_scores_path), scored_day],
+    )
+    lead_scores = pd.Series(
+        lead_frame["score"].to_numpy(float), index=lead_frame["edge_id"].to_numpy(int)
+    )
+    related, candidates = _related_edges(day_edges, edge_id, lead_scores, hops, limit)
+
+    edge_ids = [edge_id, *related["edge_id"].astype(int).tolist()]
+    base_scores = _score_cache.by_ids(adapter.model_key, scored_day, edge_ids)
+    rows = {int(row["edge_id"]): row for row in _transaction_rows(edge_ids)}
+
+    def build(edge: int, hop: int) -> dict[str, Any]:
+        base = base_scores.get(edge)
+        item = _transaction_item(
+            rows[edge], adapter.category_maps,
+            base["score"] if base else None, adapter.threshold,
+        )
+        lead_score = lead_scores.get(edge)
+        lead_score = None if lead_score is None or np.isnan(lead_score) else float(lead_score)
+        lead_flagged = lead_score is not None and lead_score >= lead_threshold
+        item.update(
+            hop=hop,
+            lead_score=lead_score,
+            lead_flagged=lead_flagged,
+            lead=lead_flagged and not item.get("flagged", False),
+        )
+        return item
+
+    items = [build(int(row.edge_id), int(row.hop)) for row in related.itertuples()]
+    by_lead = sorted(
+        range(len(items)),
+        key=lambda index: (items[index]["lead_score"] is None, -(items[index]["lead_score"] or 0.0)),
+    )
+    for rank, index in enumerate(by_lead, start=1):
+        items[index]["lead_rank"] = rank
+    return {
+        "model": model_id,
+        "lead_model": lead_model_id,
+        "lead_threshold": lead_threshold,
+        "day": scored_day,
+        "hops": hops,
+        "limit": limit,
+        "candidates": candidates,
+        "center": build(edge_id, 0),
+        "items": items,
     }
 
 

@@ -2,6 +2,7 @@
 
 const DEFAULT_API_URL = "http://localhost:8000";
 const DEFAULT_DAY = 9;
+const ALERT_PAGE_SIZE = 10;
 const MODEL_NAMES = { gbt: "GBT", graphsage: "GraphSAGE", gat: "GAT", "temporal-gine": "TemporalGINE" };
 const startDay = () => {
   const requested = new URLSearchParams(location.search).get("day");
@@ -16,6 +17,8 @@ const state = {
   apiUrl: new URLSearchParams(location.search).get("api") || localStorage.getItem("amlApiUrl") || DEFAULT_API_URL,
   page: "alerts",
   alerts: [],
+  alertLimit: ALERT_PAGE_SIZE,
+  alertQuery: "",
   scoredDay: "latest",
   model: null,
   selectedId: null,
@@ -23,6 +26,10 @@ const state = {
   detailTab: "context",
   activity: {},
   network: null,
+  related: null,
+  relatedError: null,
+  leadModel: "gat",
+  leadEvidence: null,
   filters: { day: startDay() },
   busy: false,
 };
@@ -49,12 +56,23 @@ function setConnection(status, message) {
   byId("connection-label").textContent = message;
 }
 
+const PAGE_TITLES = { alerts: "Overview", unscored: "Unscored", results: "Model results", compare: "Compare models" };
+
 function setPage(page) {
   state.page = page;
   document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.page === page));
-  byId("crumb-current").textContent = page === "alerts" ? "Overview" : "Unscored";
+  byId("crumb-current").textContent = PAGE_TITLES[page] ?? "Overview";
   if (page === "alerts") renderAlerts();
+  else if (page === "results" || page === "compare") showResults(page);
   else loadUnscored();
+}
+
+function showResults(page) {
+  ResultsView.show(page, {
+    request,
+    container: content,
+    onError: (error) => showError("Could not load model results", error, `retry-${page}`),
+  });
 }
 
 function endpoint(path, params = {}) {
@@ -145,6 +163,8 @@ async function loadAlerts(params = state.filters) {
   try {
     const response = await request("/alerts", { params });
     state.alerts = readItems(response);
+    state.alertLimit = ALERT_PAGE_SIZE;
+    state.alertQuery = "";
     state.scoredDay = response.day ?? "latest";
     state.model = response.model ?? null;
     byId("model-caption").textContent = modelLabel(state.model);
@@ -152,6 +172,7 @@ async function loadAlerts(params = state.filters) {
     state.transaction = null;
     state.activity = {};
     state.network = null;
+    state.related = null;
     setConnection("connected", "API connected");
     byId("unscored-count").textContent = "↗";
     renderAlerts();
@@ -243,6 +264,38 @@ function alertTable(alerts) {
   return `<div class="table-wrap"><table><thead><tr><th>Transaction</th><th>Ranking score</th><th>Amount sent</th><th>Amount received</th><th>Format</th><th>Sender</th><th>Receiver</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
+const alertSearchText = (item) => [
+  item.edge_id, scoreText(item.score), number(item.amount_paid), item.payment_currency, number(item.amount_received),
+  item.receiving_currency, item.payment_format, item.sender, item.receiver,
+].join(" ").toLowerCase();
+
+// The alert table shows the top rows with a pager; a search covers every alert in the queue.
+function alertQueue() {
+  const query = state.alertQuery.trim().toLowerCase();
+  const total = state.alerts.length;
+  if (query) {
+    const matches = state.alerts.filter((item) => alertSearchText(item).includes(query));
+    const note = `<div class="queue-toolbar" style="margin:10px 0 0"><small>${matches.length.toLocaleString()} of ${total.toLocaleString()} alerts match “${escapeHTML(state.alertQuery.trim())}”.</small></div>`;
+    return matches.length ? alertTable(matches) + note : `<div class="table-empty">No alerts match “${escapeHTML(state.alertQuery.trim())}”.</div>`;
+  }
+  const shown = Math.min(state.alertLimit, total);
+  const button = (action, label) => `<button class="button" type="button" data-action="${action}" style="padding:7px 11px;font-size:10px">${label}</button>`;
+  const controls = [
+    shown < total ? button("alerts-more", `▾ Show ${Math.min(ALERT_PAGE_SIZE, total - shown)} more`) : "",
+    shown < total ? button("alerts-all", `Show all (${total.toLocaleString()})`) : "",
+    shown > ALERT_PAGE_SIZE ? button("alerts-fewer", "▴ Show fewer") : "",
+  ].join("");
+  const pager = total > ALERT_PAGE_SIZE
+    ? `<div class="queue-toolbar" style="margin:10px 0 0"><small>Showing ${shown.toLocaleString()} of ${total.toLocaleString()}</small><div style="display:flex;gap:8px">${controls}</div></div>`
+    : "";
+  return alertTable(state.alerts.slice(0, shown)) + pager;
+}
+
+function renderAlertQueue() {
+  const container = byId("alert-table");
+  if (container) container.innerHTML = alertQueue();
+}
+
 function renderAlerts() {
   if (state.page !== "alerts") return;
   const scores = state.alerts.map((item) => item.score == null || item.score === "" ? NaN : Number(item.score)).filter(Number.isFinite);
@@ -266,11 +319,12 @@ function renderAlerts() {
     </section>
     <section>
       <div class="section-heading"><h2>Flagged transactions</h2><span class="table-count">${state.alerts.length.toLocaleString()} results · highest score first</span></div>
-      <div class="queue-toolbar"><small>Select a transaction to review its context and history.</small><input id="alert-search" class="search-input" type="search" placeholder="Search ID, sender, receiver…" aria-label="Search current alerts"></div>
-      <div id="alert-table">${alertTable(state.alerts)}</div>
+      <div class="queue-toolbar"><small>Select a transaction to review its context and history.</small><input id="alert-search" class="search-input" type="search" placeholder="Search ID, sender, receiver…" aria-label="Search current alerts" value="${escapeHTML(state.alertQuery)}"></div>
+      <div id="alert-table">${alertQueue()}</div>
     </section>
     <section id="transaction-detail" class="panel detail-section">${renderDetail()}</section>
   </div>`;
+  if (state.detailTab === "network" && state.related) NetworkView.mount(state.related);
 }
 
 function renderDetail() {
@@ -353,6 +407,7 @@ function renderDataTable(title, rows) {
 }
 
 function renderNetwork() {
+  if (state.related) return NetworkView.render(state.related, state.leadEvidence);
   if (!state.network) return `<div class="loading-state"><span class="spinner"></span><span>Loading transaction network…</span></div>`;
   const edges = state.network;
   if (!edges.length) return `<div class="table-empty">No counterparty transactions are available for this network.</div>`;
@@ -383,7 +438,8 @@ function renderNetwork() {
     const selected = String(state.transaction?.sender_node_id) === name || String(state.transaction?.receiver_node_id) === name;
     return `<g><circle class="network-node${selected ? " selected-node" : ""}" cx="${point.x}" cy="${point.y}" r="15"/><text class="network-label" x="${point.x}" y="${point.y + 31}" text-anchor="middle">${escapeHTML(name.length > 22 ? `${name.slice(0, 20)}…` : name)}</text></g>`;
   }).join("");
-  return `<p class="muted-copy">Directed links show money flow. Flagged transactions are highlighted.</p><svg class="network-svg" viewBox="0 0 900 280" role="img" aria-label="Directed counterparty transaction network">${defs}${links}${nodes}</svg>
+  const fallbackNote = state.relatedError ? `<p class="muted-copy">Related leads are unavailable: ${escapeHTML(state.relatedError)}</p>` : "";
+  return `${fallbackNote}<p class="muted-copy">Directed links show money flow. Flagged transactions are highlighted.</p><svg class="network-svg" viewBox="0 0 900 280" role="img" aria-label="Directed counterparty transaction network">${defs}${links}${nodes}</svg>
     <div style="height:12px"></div>${renderDataTable("Network transactions", edges)}`;
 }
 
@@ -443,7 +499,21 @@ async function loadPartyActivity() {
 
 async function loadNetwork() {
   state.network = null;
+  state.related = null;
+  state.relatedError = null;
   renderAlerts();
+  const id = state.selectedId;
+  try {
+    if (!state.leadEvidence) state.leadEvidence = await request("/model-comparison").catch(() => null);
+    const related = await request(`/transactions/${encodeURIComponent(id)}/related`, { params: { day: state.scoredDay, lead_model: state.leadModel } });
+    if (String(state.selectedId) !== String(id)) return;
+    state.related = related;
+    if (state.detailTab === "network") renderAlerts();
+    return;
+  } catch (error) {
+    if (String(state.selectedId) !== String(id)) return;
+    state.relatedError = error.message;
+  }
   try {
     const result = await request(`/transactions/${encodeURIComponent(state.selectedId)}/network`, { params: { day: state.scoredDay } });
     state.network = readItems(result, "edges");
@@ -506,6 +576,7 @@ document.addEventListener("click", async (event) => {
     state.transaction = null;
     state.activity = {};
     state.network = null;
+    state.related = null;
     state.detailTab = "context";
     renderAlerts();
     await loadTransaction(state.selectedId);
@@ -518,6 +589,14 @@ document.addEventListener("click", async (event) => {
     await loadAlerts();
   } else if (action === "retry-unscored") {
     await loadUnscored();
+  } else if (action === "alerts-more" || action === "alerts-all" || action === "alerts-fewer") {
+    if (action === "alerts-more") state.alertLimit += ALERT_PAGE_SIZE;
+    if (action === "alerts-all") state.alertLimit = state.alerts.length;
+    if (action === "alerts-fewer") state.alertLimit = ALERT_PAGE_SIZE;
+    renderAlertQueue();
+    if (action === "alerts-fewer") byId("alert-table")?.scrollIntoView({ block: "nearest" });
+  } else if (action === "retry-results" || action === "retry-compare") {
+    showResults(action.slice("retry-".length));
   } else if (action === "retry-network") {
     await loadNetwork();
   }
@@ -567,12 +646,17 @@ document.addEventListener("submit", async (event) => {
   }
 });
 
+document.addEventListener("change", async (event) => {
+  if (event.target.matches("[data-nv-lead]")) {
+    state.leadModel = event.target.value;
+    await loadNetwork();
+  }
+});
+
 document.addEventListener("input", (event) => {
   if (event.target.id === "alert-search") {
-    const query = event.target.value.trim().toLowerCase();
-    document.querySelectorAll(".alert-row").forEach((row) => {
-      row.classList.toggle("hidden", query !== "" && !row.textContent.toLowerCase().includes(query));
-    });
+    state.alertQuery = event.target.value;
+    renderAlertQueue();
   }
 });
 

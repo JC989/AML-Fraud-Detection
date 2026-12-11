@@ -7,3 +7,5 @@ data/
 *.pt
 runs/
 !artifacts/**/checkpoint.pt
+artifacts/gbt/*/scores_*.parquet
+artifacts/static/*/scores_*.parquet
