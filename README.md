@@ -101,6 +101,19 @@ on test day 9; add `&day=N` to start on another day. The first request for a day
 computes GBT scores (a few seconds) and caches them; later requests are served
 from the cache.
 
+### Run with Docker Compose
+
+After downloading the `data-v1` release files as described above, build and
+start both services from the repository root:
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:5500/?api=http://localhost:8000`. The backend reads
+`data/parquet/` from the host as a read-only mount and persists its score cache
+in a Docker volume. Stop the services with `docker compose down`.
+
 The frontend includes:
 
 - **Overview** — the ranked alert queue with filters, score distribution and
