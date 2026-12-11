@@ -1,6 +1,6 @@
 "use strict";
 
-const DEFAULT_API_URL = "https://aml-fraud-detection-dx2l.onrender.com";
+const DEFAULT_API_URL = "https://aml-fraud-detection-dx21.onrender.com";
 const DEFAULT_DAY = 9;
 const ALERT_PAGE_SIZE = 10;
 const MODEL_NAMES = { gbt: "GBT", graphsage: "GraphSAGE", gat: "GAT", "temporal-gine": "TemporalGINE" };
