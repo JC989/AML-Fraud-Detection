@@ -29,7 +29,7 @@ from torch import Tensor
 
 BACKEND_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = BACKEND_DIR.parent
-WORKSPACE_ROOT = PROJECT_ROOT.parents[1]
+WORKSPACE_ROOT = PROJECT_ROOT.parent.parent
 STATIC_GNN_ROOT = Path(
     os.getenv(
         "STATIC_GNN_ROOT",

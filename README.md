@@ -67,6 +67,15 @@ gh release download data-v1 -p scores.zip && unzip scores.zip && rm scores.zip
 shasum -a 256 data/parquet/edges.parquet
 ```
 
+```powershell
+New-Item -ItemType Directory -Force data\parquet | Out-Null
+gh release download data-v1 --repo JC989/AML-Fraud-Detection --dir data/parquet --pattern '*.parquet' --pattern '*.pt'
+gh release download data-v1 --repo JC989/AML-Fraud-Detection --pattern scores.zip
+Expand-Archive -Path scores.zip -DestinationPath . -Force
+Remove-Item scores.zip
+Get-FileHash data\parquet\edges.parquet -Algorithm SHA256
+```
+
 `scores.zip` extracts `scores_val.parquet` and `scores_test.parquet` into each
 GBT, GraphSAGE, and GAT package folder. Rebuilding with the pipeline (see
 [Rebuild the pipeline](#rebuild-the-pipeline)) assigns different `edge_id`
@@ -103,16 +112,53 @@ from the cache.
 
 ### Run with Docker Compose
 
-After downloading the `data-v1` release files as described above, build and
-start both services from the repository root:
+Build and start both services from the repository root:
 
 ```bash
 docker compose up --build
 ```
 
-Open `http://localhost:5500/?api=http://localhost:8000`. The backend reads
-`data/parquet/` from the host as a read-only mount and persists its score cache
-in a Docker volume. Stop the services with `docker compose down`.
+The backend image installs CPU-only PyTorch and downloads the required parquet
+files and saved model scores from the public `data-v1` release. It verifies the
+`edges.parquet` checksum during the build. Open
+`http://localhost:5500/?api=http://localhost:8000`. The score cache persists in
+a Docker volume. Stop the services with `docker compose down`.
+
+The image intentionally omits the 1.19 GB `graph_data.pt`. GBT live scoring
+and the network view's saved GAT scores work without it; live GraphSAGE, GAT,
+and TemporalGINE scoring require that file and will be reported as unavailable.
+
+### Deploy with Render and Vercel
+
+The backend Dockerfile downloads its serving data during the image build, so
+Render does not need GitHub CLI credentials. The model checkpoints and package
+metadata are copied from the repository's `artifacts/` directories.
+
+Create a Render Web Service for this repository using the Docker runtime and
+`backend/Dockerfile`. The image command binds to Render's `PORT` automatically.
+Set these environment variables in Render:
+
+```text
+OMP_NUM_THREADS=1
+AML_DEFAULT_MODEL=gbt
+AML_MODEL_DEVICE=cpu
+STATIC_GNN_ROOT=/app
+TEMPORAL_GINE_ROOT=/app
+AML_PARQUET_DIR=/app/data/parquet
+AML_CORS_ORIGINS=https://<your-vercel-domain>
+```
+
+Set `AML_CORS_ORIGINS` to the exact deployed frontend origin (no trailing
+slash). The first request for a day computes and caches scores; restarting the
+service clears that cache. Prewarming days reduces demo wait time, but does not
+reduce the memory required for a cold score. The observed cold-score peak is
+about 2.5 GB, so select a Render plan with adequate memory headroom and verify
+its current limits before deploying.
+
+Deploy `frontend/` as a static Vercel project with no build step. Open
+`https://<your-vercel-domain>/?api=https://<your-render-domain>` to connect it
+to the API. Before the demo, request `/alerts?day=7`, `/alerts?day=8`, and
+`/alerts?day=9` on the Render API to warm the score cache.
 
 The frontend includes:
 
