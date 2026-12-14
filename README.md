@@ -211,7 +211,7 @@ Transaction history never includes the scored day or later activity.
 
 ## Team
 
-<table>
+<table align="center">
   <tr>
     <td align="center" width="25%"><a href="https://github.com/JC989"><img src="https://github.com/JC989.png?size=200" width="100" alt="JeanCarlo Chajon"></a></td>
     <td align="center" width="25%"><a href="https://github.com/smahmood-data"><img src="https://github.com/smahmood-data.png?size=200" width="100" alt="Syed Faisal Mahmood"></a></td>
