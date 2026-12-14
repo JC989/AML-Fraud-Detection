@@ -226,9 +226,9 @@ Transaction history never includes the scored day or later activity.
   </tr>
   <tr>
     <td align="center"><a href="https://www.linkedin.com/in/jeancarlochajon2869/"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat" alt="LinkedIn"></a> <a href="https://github.com/JC989"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="GitHub"></a></td>
-    <td align="center"><a href=""><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat" alt="LinkedIn"></a> <a href="https://github.com/smahmood-data"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="GitHub"></a></td>
-    <td align="center"><a href=""><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat" alt="LinkedIn"></a> <a href="https://github.com/axylf"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="GitHub"></a></td>
-    <td align="center"><a href=""><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat" alt="LinkedIn"></a> <a href="https://github.com/jing454"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="GitHub"></a></td>
+    <td align="center"><a href="https://www.linkedin.com/in/syedfmahmood1/"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat" alt="LinkedIn"></a> <a href="https://github.com/smahmood-data"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="GitHub"></a></td>
+    <td align="center"><a href="https://www.linkedin.com/in/axyl-fredrick"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat" alt="LinkedIn"></a> <a href="https://github.com/axylf"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="GitHub"></a></td>
+    <td align="center"><a href="https://www.linkedin.com/in/jing-lin1/"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat" alt="LinkedIn"></a> <a href="https://github.com/jing454"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="GitHub"></a></td>
   </tr>
 </table>
 
